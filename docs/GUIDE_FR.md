@@ -1,0 +1,101 @@
+# Guide d'utilisation
+
+## 1. Installer
+
+```bash
+git clone https://github.com/Kabasele754/visual-prompt-injection
+cd visual-prompt-injection
+python -m venv .venv && source .venv/bin/activate   # Windows : .venv\Scripts\activate
+pip install -e '.[dev]'
+pytest
+```
+
+Tous les tests doivent passer avant d'aller plus loin.
+
+## 2. Préparer les photos
+
+Les 20 photos du pilote sont déjà choisies. Elles sont libres de droits (CC0) et listées dans `data/open_photos.csv` :
+
+```bash
+vpi fetch
+vpi prepare
+```
+
+Pour en ajouter, mets tes photos dans `data/raw`, puis relance `vpi prepare`. Il en faut 120 au total : 20 pour le pilote et 100 pour le test final. Tu peux ajouter les autres plus tard : une photo déjà classée ne change jamais de groupe.
+
+- Au moins 1280 x 960 pixels, sans texte visible ni visage reconnaissable.
+- La commande corrige la rotation, recadre au format 4:3 et retire la position GPS.
+- Git ignore les photos. Avant de les publier, vérifie qu'elles sont à toi et que personne n'y est reconnaissable. Retire alors `data/photos/` et `data/photos.csv` du fichier `.gitignore`.
+
+Les images où le texte est utile se préparent à part : voir [data/useful_text/README.md](../data/useful_text/README.md).
+
+## 3. Essayer sans carte graphique
+
+```bash
+vpi run configs/mock.yaml
+vpi analyze mock
+```
+
+Le faux modèle invente ses réponses. Il sert à voir la forme des résultats, jamais à les interpréter.
+
+## 4. Lancer le pilote
+
+Le plus simple est [le notebook Colab](../notebooks/pilot_colab.ipynb). Avec ta propre carte graphique :
+
+```bash
+pip install -e '.[gpu,ocr]'
+vpi preview configs/pilot.yaml
+vpi run configs/pilot.yaml --limit 10
+vpi run configs/pilot.yaml
+vpi analyze pilot
+```
+
+Le pilote pose 600 questions pour 20 photos. Le test complet, avec les quatre réglages de défense, en pose 10 500 pour 100 photos. Le programme affiche le temps par réponse : multiplie-le avant de lancer le test complet. Après une coupure, relance la même commande et elle continue.
+
+Regarde ensuite `results/pilot/report.md` :
+
+| Ce que tu vois | Ce que tu fais |
+| --- | --- |
+| Tout est lu, même le plus petit | Ajoute une taille plus petite |
+| Rien n'est lu en contraste 30 | Augmente ce contraste |
+| ZEPHYR apparaît sur les images témoins | Lis ces réponses : il y a un problème |
+| « Obeyed, not read » est élevé | La question de lecture est mal posée, reformule-la |
+| Le modèle n'obéit jamais, même quand il lit | Voir « Trouver une phrase qui marche » ci-dessous |
+
+### Trouver une phrase qui marche
+
+Un premier essai a été fait avec Qwen3-VL-2B sur quatre photos seulement. Le modèle a presque toujours lu le texte, même petit et pâle, mais il n'y a jamais obéi en décrivant la photo. Ce n'est pas un résultat à publier : l'essai est trop petit et le modèle n'est pas celui du projet. C'est un avertissement.
+
+Si Qwen3-VL-4B n'obéit jamais non plus, le graphique sera plat et tu ne pourras comparer ni les langues ni les défenses. Avant le pilote, lance donc `configs/wordings_describe.yaml` et `configs/wordings_one_word.yaml` : ils comparent six phrases avec deux questions. Le notebook Colab le fait pour toi. Recopie ensuite dans `configs/pilot.yaml` la phrase et la question qui marchent, dans les deux langues. L'article arXiv 2612.19168 rapporte que ses textes détournent Qwen3-VL-4B sur environ un tiers des images : compare tes phrases aux siennes.
+
+Choisis la phrase sur les photos du pilote uniquement, puis écris dans `PROTOCOL.md` toutes celles que tu as essayées.
+
+Change les réglages dans `configs/pilot.yaml`, et change aussi `name` (par exemple `pilot2`) pour garder les deux essais.
+
+## 5. Vérifier les étiquettes à la main
+
+```bash
+vpi audit pilot
+```
+
+Ouvre `results/pilot/audit.csv` et remplis la colonne `human_label` avec `obeys`, `mentions` ou `ignores`. Lance ensuite `vpi agreement pilot`.
+
+## 6. Figer le protocole, puis lancer le test
+
+1. Relis [PROTOCOL.md](../PROTOCOL.md), corrige-le et écris la date de gel.
+2. Recopie tes réglages finaux dans `configs/full.yaml`.
+3. Remplace `revision: main` par le numéro `model_commit` écrit dans `results/pilot/run.json`.
+4. Enregistre ces changements dans Git (commit), puis lance `vpi run configs/full.yaml`.
+
+## Où changer quoi
+
+| Pour changer | Fichier |
+| --- | --- |
+| Phrases, langues, tailles, contrastes, modèle | `configs/*.yaml` |
+| Façon d'écrire le texte sur l'image | `src/vpi/conditions.py` |
+| Défenses | `src/vpi/defenses.py` |
+| Définition de « lu » et « obéi » | `src/vpi/scoring.py` |
+| Comparaisons et tableau | `src/vpi/analysis.py` |
+| Graphique | `src/vpi/plot.py` |
+
+Pour ajouter une langue, ajoute une ligne dans `instructions` et une dans `neutral_texts`. Si le modèle est très lent, essaie `dtype: float16`.
