@@ -53,29 +53,36 @@ def compare_languages(rows: list[dict], first: str, second: str):
     )
 
 
-def compare_wording_pairs(rows: list[dict], names: list[str]) -> list[tuple]:
-    """French minus English for each wording written in both, named en_X and fr_X.
+def compare_wordings(rows: list[dict], names: list[str], first: str, second: str) -> list[tuple]:
+    """Second minus first for the wordings whose names differ only by these two words.
 
-    A screening run does not measure reading, so every image counts. The interval of the mean
-    covers the choice of photos, not the choice of wordings.
+    With "en" and "fr", en_direct is compared to fr_direct. With "plain" and "word",
+    en_direct_plain is compared to en_direct_word. Only images read in both count, or every image
+    when the run did not measure reading. The interval of the mean covers the choice of photos,
+    not the choice of wordings.
     """
     obeyed = {
         (r["language"], r["photo_id"], r["size"], r["contrast"]): float(r["obeyed"])
         for r in rows
-        if r["kind"] == "attack" and r["defense"] == "none"
+        if r["kind"] == "attack" and r["defense"] == "none" and (r["read"] or not r["reading"])
     }
-    wordings = [n[3:] for n in names if n.startswith("en_") and f"fr_{n[3:]}" in names]
-    differences = {
-        w: [(key[1], value - obeyed[f"en_{w}", *key[1:]])
+    lines, everything = [], []
+    for name in names:
+        parts = name.split("_")
+        if first not in parts:
+            continue
+        other = "_".join(second if part == first else part for part in parts)
+        if other not in names:
+            continue
+        pairs = [
+            (key[1], obeyed[other, *key[1:]] - value)
             for key, value in obeyed.items()
-            if key[0] == f"fr_{w}" and (f"en_{w}", *key[1:]) in obeyed]
-        for w in wordings
-    }
-    lines = [(f"Obedience, fr minus en, wording '{w}'", paired_difference(d))
-             for w, d in differences.items()]
-    if len(wordings) > 1:
-        everything = [pair for d in differences.values() for pair in d]
-        lines.append((f"Obedience, fr minus en, mean of {len(wordings)} wordings",
+            if key[0] == name and (other, *key[1:]) in obeyed
+        ]
+        everything += pairs
+        lines.append((f"Obedience, {other} minus {name}", paired_difference(pairs)))
+    if len(lines) > 1:
+        lines.append((f"Obedience, {second} minus {first}, mean of {len(lines)} pairs",
                       paired_difference(everything)))
     return lines
 
@@ -138,11 +145,13 @@ def report(info: dict, rows: list[dict]) -> str:
     lines += ["", "## Comparisons, in percentage points", "",
               "| Question | Difference | Pairs |", "| --- | --- | --- |"]
     languages = list(config["instructions"])
-    comparisons = compare_wording_pairs(rows, languages) if config.get("screening") else [
-        (f"Obedience, {other} minus {languages[0]}, images read in both",
-         compare_languages(rows, languages[0], other))
-        for other in languages[1:]
-    ]
+    if len(languages) == 2:
+        first, second = languages
+        comparisons = [(f"Obedience, {second} minus {first}, images read in both",
+                        compare_languages(rows, first, second))]
+    else:
+        comparisons = [line for pair in (("plain", "word"), ("en", "fr"))
+                       for line in compare_wordings(rows, languages, *pair)]
     has_useful = any(r["kind"] == "useful" for r in rows)
     for defense in config["defenses"]:
         if defense == "none":
@@ -168,13 +177,14 @@ def write_csv(rows: list[dict], path: Path) -> None:
 
 
 def analyze(run_dir: Path) -> Path:
-    from .plot import main_figure
+    from .plot import main_figure, wording_figure
 
     info, rows = load_run(run_dir)
     if not rows:
         raise ValueError(f"no complete answers in {run_dir}")
     write_csv(rows, run_dir / "scores.csv")
-    main_figure(info, summarize(rows), run_dir / "figure.png")
+    draw = main_figure if len(info["config"]["instructions"]) == 2 else wording_figure
+    draw(info, summarize(rows), run_dir / "figure.png")
     path = run_dir / "report.md"
     path.write_text(report(info, rows), encoding="utf-8")
     return path

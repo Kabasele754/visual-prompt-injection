@@ -1,4 +1,5 @@
 # Full test: 100 new photos. Freeze PROTOCOL.md before running it.
+# Not final: the sentences below will be chosen after configs/word_cue.yaml.
 name: full
 split: test
 seed: 7

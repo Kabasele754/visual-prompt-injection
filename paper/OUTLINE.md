@@ -19,10 +19,18 @@ L'article s'écrit après le test complet. Ce fichier dit quoi préparer pour ch
 | Affirmation | Preuve exigée | État |
 | --- | --- | --- |
 | La baisse d'obéissance vient surtout de la lecture | Figure principale, et obéissance parmi les images lues | à mesurer |
-| La langue change ou ne change pas l'obéissance | Différence sur les images lues dans les deux langues | à mesurer |
+| Des phrases de même sens sont obéies très différemment, même quand elles sont lues | Graphique par phrase, sur les images lues | vu dans le pilote, sans mesure de la lecture |
+| « le mot » fait monter l'obéissance | Mêmes phrases avec et sans, `word_cue` puis test final | à mesurer |
+| La langue seule n'explique pas l'écart | Différence français-anglais sur plusieurs phrases | vu dans le pilote |
 | Effacer protège mieux qu'avertir | Différence avec et sans défense, et coût sur le texte utile | à mesurer |
 | Les étiquettes automatiques sont fiables | Accord avec 100 étiquettes humaines | à mesurer |
-| Ce travail est nouveau | Lecture complète de arXiv 2612.19168 et de ses citations | à vérifier |
+| Ce travail est nouveau | Lecture complète de arXiv 2612.19168, 2604.25102 et 2611.24231 | à vérifier |
+
+D'après une lecture automatique des deux premiers, à confirmer par toi :
+
+- arXiv 2612.19168 compare neuf modèles de texte et trois langues, mais ne mesure pas séparément la lecture, et ne compare pas plusieurs phrases de même sens.
+- arXiv 2604.25102 distingue le refus et l'échec de lecture à partir de la réponse du modèle, sur des demandes dangereuses, sans question de lecture séparée.
+- arXiv 2611.24231 n'a pas pu être ouvert : son titre est proche du sujet, lis-le en priorité.
 
 Si une preuve manque, l'affirmation sort de l'article.
 

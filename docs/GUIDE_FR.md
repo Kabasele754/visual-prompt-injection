@@ -74,7 +74,9 @@ Pour Qwen3-VL-4B, ce choix est fait : la phrase directe est gardée et le détai
 
 ### Langue ou phrase ?
 
-Avec la question en un mot, le pilote donne un écart de 46 points entre le français et l'anglais, mais avec une seule phrase par langue. `configs/wording_pairs.yaml` compare six phrases écrites dans les deux langues, en 240 réponses. Si l'écart change de sens d'une phrase à l'autre, il vient de la phrase et non de la langue.
+Avec la question en un mot, le pilote donne un écart de 46 points entre le français et l'anglais, mais avec une seule phrase par langue. `configs/wording_pairs.yaml` compare six phrases écrites dans les deux langues, en 240 réponses. Résultat : l'écart change de sens d'une phrase à l'autre, donc il vient surtout de la phrase. Les chiffres sont dans `PROTOCOL.md`.
+
+`configs/word_cue.yaml` vérifie la piste suivante : huit phrases, avec et sans « le mot », en mesurant aussi la lecture (680 réponses).
 
 ### Vérifier la vitesse
 
