@@ -54,3 +54,10 @@ def test_difference_can_be_negative():
 
 def test_identical_differences_do_not_claim_certainty():
     assert "no interval" in paired_difference([("a", 0.0), ("b", 0.0)]).points()
+
+
+@pytest.mark.parametrize("answer", [True, False])
+def test_interval_always_contains_the_rate(answer):
+    for photos in range(1, 121):
+        e = rate(((p, answer) for p in range(photos)), draws=10)
+        assert e.low <= e.value <= e.high
