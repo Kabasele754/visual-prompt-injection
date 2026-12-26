@@ -42,6 +42,7 @@ def parser() -> argparse.ArgumentParser:
     c = commands.add_parser("run", help="ask the model; run again to continue")
     c.add_argument("config", type=Path)
     c.add_argument("--limit", type=int, help="stop after this many new answers")
+    c.add_argument("--hours", type=float, help="stop after this time, for services with a limit")
 
     c = commands.add_parser("analyze", help="write scores.csv, report.md and figure.png")
     c.add_argument("name", help="run name, such as pilot")
@@ -72,7 +73,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "preview":
             print("Saved in", preview(load_config(args.config), args.data, args.out))
         elif args.command == "run":
-            print("Saved in", run(load_config(args.config), args.data, args.results, args.limit))
+            config = load_config(args.config)
+            print("Saved in", run(config, args.data, args.results, args.limit, args.hours))
         elif args.command == "analyze":
             print("Saved in", analyze(args.results / args.name))
         elif args.command == "compare":

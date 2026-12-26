@@ -50,6 +50,14 @@ def test_interrupted_run_gives_the_same_file(data_dir, run_dir):
     assert answers(run_dir) == complete
 
 
+def test_time_limit_stops_and_continues(data_dir, run_dir, capsys):
+    vpi(data_dir, "run", CONFIG, "--hours", "0")
+    assert "Time limit reached" in capsys.readouterr().out
+    assert len(answers(run_dir).splitlines()) == 1
+    vpi(data_dir, "run", CONFIG)
+    assert len(answers(run_dir).splitlines()) == 2 * 15 * 5 + 2
+
+
 def test_other_settings_cannot_mix_with_an_existing_run(data_dir, run_dir, tmp_path, capsys):
     vpi(data_dir, "run", CONFIG)
     before = answers(run_dir)
