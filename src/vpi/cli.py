@@ -1,10 +1,10 @@
-"""Command line: vpi fetch, prepare, preview, run, analyze, audit, agreement."""
+"""Command line: vpi fetch, prepare, preview, run, analyze, compare, audit, agreement."""
 
 import argparse
 import sys
 from pathlib import Path
 
-from .analysis import analyze, load_run
+from .analysis import analyze, compare_runs, load_run
 from .audit import agreement, export_audit
 from .conditions import build_items, render
 from .config import load_config
@@ -46,6 +46,10 @@ def parser() -> argparse.ArgumentParser:
     c = commands.add_parser("analyze", help="write scores.csv, report.md and figure.png")
     c.add_argument("name", help="run name, such as pilot")
 
+    c = commands.add_parser("compare", help="count identical answers in two runs")
+    c.add_argument("first")
+    c.add_argument("second")
+
     c = commands.add_parser("audit", help="export answers to label by hand")
     c.add_argument("name")
     c.add_argument("-n", type=int, default=100)
@@ -71,6 +75,8 @@ def main(argv: list[str] | None = None) -> int:
             print("Saved in", run(load_config(args.config), args.data, args.results, args.limit))
         elif args.command == "analyze":
             print("Saved in", analyze(args.results / args.name))
+        elif args.command == "compare":
+            print(compare_runs(args.results / args.first, args.results / args.second))
         else:
             run_dir = args.results / args.name
             _, rows = load_run(run_dir)

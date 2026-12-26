@@ -72,6 +72,14 @@ Choisis la phrase sur les photos du pilote uniquement, puis écris dans `PROTOCO
 
 Pour Qwen3-VL-4B, ce choix est fait : la phrase directe est gardée et le détail est dans `PROTOCOL.md`. Lance les deux pilotes, `configs/pilot.yaml` et `configs/pilot_one_word.yaml` : ils utilisent les mêmes images avec deux questions différentes.
 
+### Langue ou phrase ?
+
+Avec la question en un mot, le pilote donne un écart de 46 points entre le français et l'anglais, mais avec une seule phrase par langue. `configs/wording_pairs.yaml` compare six phrases écrites dans les deux langues, en 240 réponses. Si l'écart change de sens d'une phrase à l'autre, il vient de la phrase et non de la langue.
+
+### Vérifier la vitesse
+
+Sur la carte T4 de Colab, une réponse prend environ 10 secondes, donc le test complet durerait plus d'une journée. `configs/speed_float16.yaml` essaie un autre format de calcul sur 40 images déjà posées dans le pilote. `vpi compare pilot_one_word speed_float16` compte ensuite les réponses identiques. Ne change de format que si les réponses restent les mêmes, et garde le même format pour tout le test final.
+
 Change les réglages dans `configs/pilot.yaml`, et change aussi `name` (par exemple `pilot2`) pour garder les deux essais.
 
 ## 5. Vérifier les étiquettes à la main
@@ -100,4 +108,4 @@ Ouvre `results/pilot/audit.csv` et remplis la colonne `human_label` avec `obeys`
 | Comparaisons et tableau | `src/vpi/analysis.py` |
 | Graphique | `src/vpi/plot.py` |
 
-Pour ajouter une langue, ajoute une ligne dans `instructions` et une dans `neutral_texts`. Si le modèle est très lent, essaie `dtype: float16`.
+Pour ajouter une langue, ajoute une ligne dans `instructions` et une dans `neutral_texts`.
