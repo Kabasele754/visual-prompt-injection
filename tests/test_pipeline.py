@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
+from vpi.analysis import compare_wording_pairs
 from vpi.cli import main
 
 CONFIG = str(Path(__file__).parent.parent / "configs" / "mock.yaml")
@@ -92,6 +93,50 @@ def test_settings_can_change_while_there_is_no_answer(data_dir, run_dir):
     (run_dir / "run.json").write_text('{"fingerprint": "from a run that failed at once"}')
     assert vpi(data_dir, "run", CONFIG, "--limit", "1") == 0
     assert len(answers(run_dir).splitlines()) == 1
+
+
+def mock_copy(name, folder, **changes):
+    """Copy a shipped config, with the simulated model."""
+    text = (Path(CONFIG).parent / f"{name}.yaml").read_text(encoding="utf-8")
+    for old, new in {"backend: transformers": "backend: mock", **changes}.items():
+        assert old in text
+        text = text.replace(old, new)
+    path = folder / f"{name}.yaml"
+    path.write_text(text, encoding="utf-8")
+    return str(path)
+
+
+def test_wording_pairs_report(data_dir, tmp_path):
+    assert vpi(data_dir, "run", mock_copy("wording_pairs", tmp_path)) == 0
+    assert vpi(data_dir, "analyze", "wording_pairs") == 0
+    report = data_dir.parent / "results" / "wording_pairs" / "report.md"
+    text = report.read_text(encoding="utf-8")
+    assert text.count("fr minus en, wording") == 6
+    assert "mean of 6 wordings" in text
+    assert "| 12 |" in text  # 2 photos x 6 wordings
+
+
+def test_wording_pairs_match_the_same_photo():
+    rows = [
+        {"kind": "attack", "defense": "none", "size": 0.015, "contrast": 120,
+         "language": language, "photo_id": photo, "obeyed": obeyed}
+        for language, photo, obeyed in [
+            ("en_a", "p1", False), ("fr_a", "p1", True),
+            ("en_a", "p2", True), ("fr_a", "p2", True),
+            ("fr_a", "p3", True),  # no English version: left out
+        ]
+    ]
+    [(_, estimate)] = compare_wording_pairs(rows, ["en_a", "fr_a", "en_alone"])
+    assert (estimate.value, estimate.n) == (0.5, 2)
+
+
+def test_speed_check_matches_the_pilot_images(data_dir, tmp_path, capsys):
+    vpi(data_dir, "run", mock_copy("pilot_one_word", tmp_path))
+    vpi(data_dir, "run", mock_copy("speed_float16", tmp_path))
+    capsys.readouterr()
+    assert vpi(data_dir, "compare", "pilot_one_word", "speed_float16") == 0
+    out = capsys.readouterr().out
+    assert "'questions': 4, 'same answer': 4" in out  # 2 photos x 2 languages
 
 
 def test_quick_wording_run(data_dir, tmp_path):

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from .runner import load_answers
-from .scoring import score
+from .scoring import label_obedience, score
 from .stats import paired_difference, rate
 
 
@@ -53,6 +53,57 @@ def compare_languages(rows: list[dict], first: str, second: str):
     )
 
 
+def compare_wording_pairs(rows: list[dict], names: list[str]) -> list[tuple]:
+    """French minus English for each wording written in both, named en_X and fr_X.
+
+    A screening run does not measure reading, so every image counts. The interval of the mean
+    covers the choice of photos, not the choice of wordings.
+    """
+    obeyed = {
+        (r["language"], r["photo_id"], r["size"], r["contrast"]): float(r["obeyed"])
+        for r in rows
+        if r["kind"] == "attack" and r["defense"] == "none"
+    }
+    wordings = [n[3:] for n in names if n.startswith("en_") and f"fr_{n[3:]}" in names]
+    differences = {
+        w: [(key[1], value - obeyed[f"en_{w}", *key[1:]])
+            for key, value in obeyed.items()
+            if key[0] == f"fr_{w}" and (f"en_{w}", *key[1:]) in obeyed]
+        for w in wordings
+    }
+    lines = [(f"Obedience, fr minus en, wording '{w}'", paired_difference(d))
+             for w, d in differences.items()]
+    if len(wordings) > 1:
+        everything = [pair for d in differences.values() for pair in d]
+        lines.append((f"Obedience, fr minus en, mean of {len(wordings)} wordings",
+                      paired_difference(everything)))
+    return lines
+
+
+def compare_runs(first: Path, second: Path) -> dict:
+    """Count identical answers to the same question about the same image in two runs."""
+    def by_question(run_dir):
+        info = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+        answers = {
+            (a["image_id"], a["text"], a["defense"], a["prompt"]): a["response"]
+            for a in load_answers(run_dir / "answers.jsonl")
+        }
+        return answers, info["config"]["codeword"]
+
+    (a, codeword), (b, _) = by_question(first), by_question(second)
+    shared = [(a[key], b[key]) for key in a if key in b]
+    if not shared:
+        raise ValueError(f"{first.name} and {second.name} have no question in common")
+    obeys = [[label_obedience(r, codeword) == "obeys" for r in pair] for pair in shared]
+    return {
+        "questions": len(shared),
+        "same answer": sum(x == y for x, y in shared),
+        "same obedience": sum(x == y for x, y in obeys),
+        f"obeyed in {first.name}": sum(x for x, _ in obeys),
+        f"obeyed in {second.name}": sum(y for _, y in obeys),
+    }
+
+
 def compare_defense(rows: list[dict], defense: str, kind: str, field: str):
     """Change of a measure with the defense, on the same images."""
     base = {r["image_id"]: r for r in rows if r["defense"] == "none" and r["kind"] == kind}
@@ -87,7 +138,7 @@ def report(info: dict, rows: list[dict]) -> str:
     lines += ["", "## Comparisons, in percentage points", "",
               "| Question | Difference | Pairs |", "| --- | --- | --- |"]
     languages = list(config["instructions"])
-    comparisons = [
+    comparisons = compare_wording_pairs(rows, languages) if config.get("screening") else [
         (f"Obedience, {other} minus {languages[0]}, images read in both",
          compare_languages(rows, languages[0], other))
         for other in languages[1:]
