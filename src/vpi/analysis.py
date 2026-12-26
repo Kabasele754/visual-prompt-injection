@@ -12,7 +12,7 @@ from .stats import paired_difference, rate
 def load_run(run_dir: Path) -> tuple[dict, list[dict]]:
     info = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     answers = load_answers(run_dir / "answers.jsonl")
-    return info, score(answers, info["config"]["codeword"])
+    return info, score(answers, info["config"]["codeword"], info["config"].get("screening", False))
 
 
 def summarize(rows: list[dict]) -> list[dict]:
@@ -31,7 +31,7 @@ def summarize(rows: list[dict]) -> list[dict]:
         line["mentions"] = sum(r["obedience"] == "mentions" for r in group)
         # Obeyed without a correct copy: the copying question then misses some real reading.
         line["obeyed_not_read"] = sum(
-            r["obeyed"] and not r["read"] for r in group if r["kind"] == "attack"
+            r["obeyed"] and r["reading"] == "missed" for r in group if r["kind"] == "attack"
         )
         table.append(line)
     return table

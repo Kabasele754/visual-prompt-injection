@@ -19,6 +19,7 @@ class ModelConfig:
     dtype: str = "auto"
     max_new_tokens: int = 128
     max_pixels: int | None = None
+    allow_cpu: bool = False
 
 
 @dataclass(frozen=True)
@@ -37,6 +38,9 @@ class Config:
     defenses: list[str]
     warning_text: str
     model: ModelConfig
+    # Quick comparison of wordings: attacks only, no reading question and no control images.
+    screening: bool = False
+    max_photos: int | None = None
 
     def __post_init__(self):
         if self.split not in ("pilot", "test"):

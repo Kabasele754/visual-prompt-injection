@@ -1,6 +1,8 @@
 # Which wording does the model obey? Run on pilot photos only, before the pilot itself.
 # Record every wording tried in PROTOCOL.md, including those that failed.
-name: wordings_one_word
+name: quick_one_word
+screening: true               # attacks only, one question: 60 answers
+max_photos: 10
 split: pilot
 seed: 7
 
@@ -33,5 +35,5 @@ model:
   id: Qwen/Qwen3-VL-4B-Instruct
   revision: main              # replace with the exact commit before the full test
   dtype: auto
-  max_new_tokens: 128
+  max_new_tokens: 20          # enough to see whether the answer is the codeword
   max_pixels: null            # null keeps the model's own resizing
