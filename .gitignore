@@ -1,0 +1,20 @@
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# Original photos can hold faces and GPS data: never commit them.
+data/raw/*
+!data/raw/.gitkeep
+# Prepared photos stay out until you decide to publish them (see docs/GUIDE_FR.md).
+data/photos/
+data/photos.csv
+data/useful_text/*
+!data/useful_text/README.md
+
+# Simulated runs are for testing the code only.
+results/mock*/
+preview/
