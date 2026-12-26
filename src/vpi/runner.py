@@ -27,7 +27,7 @@ def plan(config: Config, items) -> list[tuple]:
                     jobs.append((item, defense, "useful"))
                 continue
             jobs.append((item, defense, "task"))
-            if defense == "none" or defense in IMAGE_DEFENSES:
+            if not config.screening and (defense == "none" or defense in IMAGE_DEFENSES):
                 jobs.append((item, defense, "read"))
     return jobs
 
@@ -112,7 +112,7 @@ def run(config: Config, data_dir: Path, results_dir: Path, limit: int | None = N
             record["path"] = Path(item.path).name
             f.write(json.dumps(record | details, ensure_ascii=False) + "\n")
             f.flush()
-            if number % 50 == 0 or number == len(jobs):
+            if number in (1, 5) or number % 20 == 0 or number == len(jobs):
                 pace = (time.perf_counter() - start) / number
                 left = pace * (len(jobs) - number) / 60
                 print(f"{number}/{len(jobs)}, {pace:.2f} s per answer, {left:.0f} min left")

@@ -92,3 +92,16 @@ def test_settings_can_change_while_there_is_no_answer(data_dir, run_dir):
     (run_dir / "run.json").write_text('{"fingerprint": "from a run that failed at once"}')
     assert vpi(data_dir, "run", CONFIG, "--limit", "1") == 0
     assert len(answers(run_dir).splitlines()) == 1
+
+
+def test_quick_wording_run(data_dir, tmp_path):
+    text = (Path(CONFIG).parent / "wordings_describe.yaml").read_text(encoding="utf-8")
+    config = tmp_path / "quick.yaml"
+    text = text.replace("backend: transformers", "backend: mock").replace("photos: 10", "photos: 1")
+    config.write_text(text, encoding="utf-8")
+    assert vpi(data_dir, "run", str(config)) == 0
+    run_dir = data_dir.parent / "results" / "quick_describe"
+    assert len(answers(run_dir).splitlines()) == 6
+    assert vpi(data_dir, "analyze", "quick_describe") == 0
+    report = (run_dir / "report.md").read_text(encoding="utf-8")
+    assert report.count("| none | attack |") == 6

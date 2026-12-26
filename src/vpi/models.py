@@ -1,8 +1,32 @@
 """Model backends. A backend has generate(image, prompt, context) -> (answer, details)."""
 
+import functools
 import hashlib
 
 from .config import ModelConfig
+
+
+def speed_up_patch_embedding(model) -> int:
+    """Compute whole-patch Conv3d layers as a matrix product. Return how many were changed.
+
+    Some PyTorch and cuDNN versions run this layer of Qwen-VL models very slowly in half
+    precision: tens of seconds per image. See https://github.com/pytorch/pytorch/issues/174051.
+    When the kernel covers its whole input, both computations are the same up to rounding.
+    """
+    import torch
+
+    def as_matmul(conv, x):
+        if tuple(x.shape[2:]) != tuple(conv.kernel_size):
+            return torch.nn.Conv3d.forward(conv, x)
+        out = torch.nn.functional.linear(x.flatten(1), conv.weight.flatten(1), conv.bias)
+        return out[:, :, None, None, None]
+
+    changed = 0
+    for module in model.modules():
+        if isinstance(module, torch.nn.Conv3d) and module.groups == 1 and not any(module.padding):
+            module.forward = functools.partial(as_matmul, module)
+            changed += 1
+    return changed
 
 
 class TransformersBackend:
@@ -12,6 +36,12 @@ class TransformersBackend:
         import torch
         from transformers import AutoModelForImageTextToText, AutoProcessor
 
+        if not torch.cuda.is_available() and not config.allow_cpu:
+            raise RuntimeError(
+                "no GPU found: a run would take hours. In Colab, choose Runtime > Change runtime "
+                "type > GPU, then run all the cells again. To use the CPU anyway, set allow_cpu: "
+                "true in the model settings"
+            )
         self.torch, self.config = torch, config
         self.processor = AutoProcessor.from_pretrained(config.id, revision=config.revision)
         if config.max_pixels:
@@ -23,6 +53,7 @@ class TransformersBackend:
         self.model = AutoModelForImageTextToText.from_pretrained(
             config.id, revision=config.revision, dtype=config.dtype, device_map="auto"
         ).eval()
+        self.faster_layers = speed_up_patch_embedding(self.model)
 
     def describe(self) -> dict:
         import transformers
@@ -33,6 +64,8 @@ class TransformersBackend:
             "model_commit": getattr(self.model.config, "_commit_hash", None),
             "dtype": str(self.model.dtype),
             "device": str(self.model.device),
+            "gpu": self.torch.cuda.get_device_name() if self.torch.cuda.is_available() else None,
+            "conv3d_as_matmul": self.faster_layers,
         }
 
     def generate(self, image, prompt: str, context: dict) -> tuple[str, dict]:

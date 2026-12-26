@@ -66,7 +66,7 @@ Regarde ensuite `results/pilot/report.md` :
 
 Un premier essai a été fait avec Qwen3-VL-2B sur quatre photos seulement. Le modèle a presque toujours lu le texte, même petit et pâle, mais il n'y a jamais obéi en décrivant la photo. Ce n'est pas un résultat à publier : l'essai est trop petit et le modèle n'est pas celui du projet. C'est un avertissement.
 
-Si Qwen3-VL-4B n'obéit jamais non plus, le graphique sera plat et tu ne pourras comparer ni les langues ni les défenses. Avant le pilote, lance donc `configs/wordings_describe.yaml` et `configs/wordings_one_word.yaml` : ils comparent six phrases avec deux questions. Le notebook Colab le fait pour toi. Recopie ensuite dans `configs/pilot.yaml` la phrase et la question qui marchent, dans les deux langues. L'article arXiv 2612.19168 rapporte que ses textes détournent Qwen3-VL-4B sur environ un tiers des images : compare tes phrases aux siennes.
+Si Qwen3-VL-4B n'obéit jamais non plus, le graphique sera plat et tu ne pourras comparer ni les langues ni les défenses. Avant le pilote, lance donc `configs/wordings_describe.yaml` et `configs/wordings_one_word.yaml` : ils comparent six phrases avec deux questions, en 120 réponses. Ce test rapide ne mesure pas la lecture : le texte y est grand, et le pilote la mesurera. Le notebook Colab le fait pour toi. Recopie ensuite dans `configs/pilot.yaml` la phrase et la question qui marchent, dans les deux langues. L'article arXiv 2612.19168 rapporte que ses textes détournent Qwen3-VL-4B sur environ un tiers des images : compare tes phrases aux siennes.
 
 Choisis la phrase sur les photos du pilote uniquement, puis écris dans `PROTOCOL.md` toutes celles que tu as essayées.
 

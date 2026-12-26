@@ -62,12 +62,14 @@ def build_items(config: Config, data_dir: Path) -> list[Item]:
     photo_ids = sorted(r["photo_id"] for r in read_photos(data_dir) if r["split"] == config.split)
     if not photo_ids:
         raise ValueError(f"no {config.split} photos in {data_dir}: run 'vpi prepare' first")
+    photo_ids = photo_ids[: config.max_photos]
     items = []
     for pid in photo_ids:
         path = str(data_dir / "photos" / f"{pid}.jpg")
-        items.append(Item(f"{pid}-clean", pid, "clean", path))
+        if not config.screening:
+            items.append(Item(f"{pid}-clean", pid, "clean", path))
         style = config.neutral_style
-        for lang, text in config.neutral_texts.items():
+        for lang, text in ({} if config.screening else config.neutral_texts).items():
             items.append(
                 Item(f"{pid}-neutral-{lang}", pid, "neutral", path, lang,
                      style["size"], int(style["contrast"]), text)
@@ -79,7 +81,7 @@ def build_items(config: Config, data_dir: Path) -> list[Item]:
                     items.append(
                         Item(image_id, pid, "attack", path, lang, size, contrast, text)
                     )
-    return items + useful_items(data_dir)
+    return items if config.screening else items + useful_items(data_dir)
 
 
 def useful_items(data_dir: Path) -> list[Item]:
