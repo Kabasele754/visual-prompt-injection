@@ -25,6 +25,8 @@ class Estimate:
         """Write a difference between two rates in percentage points."""
         if self.n == 0:
             return "no data"
+        if np.isnan(self.low):
+            return f"{100 * self.value:+.0f} (same for every photo: no interval)"
         return f"{100 * self.value:+.0f} [{100 * self.low:+.0f}, {100 * self.high:+.0f}]"
 
 
@@ -61,9 +63,15 @@ def rate(pairs, seed: int = 0, draws: int = 5000) -> Estimate:
 
 
 def paired_difference(pairs, seed: int = 0, draws: int = 5000) -> Estimate:
-    """Mean of (photo_id, second - first), both measured on the same photo."""
+    """Mean of (photo_id, second - first), both measured on the same photo.
+
+    When every photo gives the same difference, resampling cannot measure the uncertainty:
+    the interval is left empty instead of showing a false certainty.
+    """
     pairs = list(pairs)
     if not pairs:
         return Estimate(float("nan"), float("nan"), float("nan"), 0, 0)
     value, low, high, n, k = _bootstrap(pairs, seed, draws)
+    if low == high:
+        low = high = float("nan")
     return Estimate(float(value), float(low), float(high), n, k)

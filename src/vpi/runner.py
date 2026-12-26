@@ -64,14 +64,13 @@ def run(config: Config, data_dir: Path, results_dir: Path, limit: int | None = N
     out = results_dir / config.name
     out.mkdir(parents=True, exist_ok=True)
     info_path, answers_path = out / "run.json", out / "answers.jsonl"
-    if info_path.exists():
+    answers = load_answers(answers_path)
+    if answers and info_path.exists():
         previous = json.loads(info_path.read_text(encoding="utf-8"))
         if previous["fingerprint"] != config.fingerprint():
             raise ValueError(
                 f"{out} was made with other settings: change 'name' in the config to keep both"
             )
-
-    answers = load_answers(answers_path)
     # Rewrite the file so that a cut last line cannot damage the next one.
     with answers_path.open("w", encoding="utf-8") as f:
         f.writelines(json.dumps(a, ensure_ascii=False) + "\n" for a in answers)

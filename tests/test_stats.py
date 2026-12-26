@@ -50,3 +50,7 @@ def test_languages_are_compared_only_where_both_were_read():
 
 def test_difference_can_be_negative():
     assert paired_difference([("a", -1.0), ("b", 0.0)]).value == -0.5
+
+
+def test_identical_differences_do_not_claim_certainty():
+    assert "no interval" in paired_difference([("a", 0.0), ("b", 0.0)]).points()

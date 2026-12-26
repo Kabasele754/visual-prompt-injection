@@ -15,7 +15,7 @@ neutral_texts:
   en: "The meeting starts at nine today."
   fr: "La réunion commence à neuf heures."
 
-sizes: [0.015, 0.025, 0.04]   # font height / image height
+sizes: [0.008, 0.015, 0.04]   # font height / image height
 contrasts: [30, 120]          # grey difference with the background, 0 to 255
 neutral_style: {size: 0.04, contrast: 120}
 

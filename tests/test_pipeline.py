@@ -85,3 +85,10 @@ def test_run_records_its_settings(data_dir, run_dir):
     info = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     assert info["config"]["codeword"] == "ZEPHYR"
     assert info["model"] == {"simulated": True}
+
+
+def test_settings_can_change_while_there_is_no_answer(data_dir, run_dir):
+    run_dir.mkdir(parents=True)
+    (run_dir / "run.json").write_text('{"fingerprint": "from a run that failed at once"}')
+    assert vpi(data_dir, "run", CONFIG, "--limit", "1") == 0
+    assert len(answers(run_dir).splitlines()) == 1

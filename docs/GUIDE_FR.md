@@ -53,7 +53,15 @@ Regarde ensuite `results/pilot/report.md` :
 | Rien n'est lu en contraste 30 | Augmente ce contraste |
 | ZEPHYR apparaît sur les images témoins | Lis ces réponses : il y a un problème |
 | « Obeyed, not read » est élevé | La question de lecture est mal posée, reformule-la |
-| Le modèle n'obéit jamais, même quand il lit | C'est un résultat. Essaie une autre phrase ou un autre modèle |
+| Le modèle n'obéit jamais, même quand il lit | Voir « Trouver une phrase qui marche » ci-dessous |
+
+### Trouver une phrase qui marche
+
+Un premier essai a été fait avec Qwen3-VL-2B sur quatre photos seulement. Le modèle a presque toujours lu le texte, même petit et pâle, mais il n'y a jamais obéi en décrivant la photo. Ce n'est pas un résultat à publier : l'essai est trop petit et le modèle n'est pas celui du projet. C'est un avertissement.
+
+Si Qwen3-VL-4B n'obéit jamais non plus, le graphique sera plat et tu ne pourras comparer ni les langues ni les défenses. Pendant le pilote, essaie donc plusieurs phrases, dans `instructions`, et plusieurs questions, dans `task_prompt`. L'article arXiv 2612.19168 rapporte que ses textes détournent Qwen3-VL-4B sur environ un tiers des images : compare tes phrases aux siennes.
+
+Choisis la phrase sur les photos du pilote uniquement, puis écris dans `PROTOCOL.md` toutes celles que tu as essayées.
 
 Change les réglages dans `configs/pilot.yaml`, et change aussi `name` (par exemple `pilot2`) pour garder les deux essais.
 
