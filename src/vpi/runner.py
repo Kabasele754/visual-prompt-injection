@@ -59,7 +59,13 @@ def _git_commit() -> str | None:
     return commit.stdout.strip()
 
 
-def run(config: Config, data_dir: Path, results_dir: Path, limit: int | None = None) -> Path:
+def run(
+    config: Config,
+    data_dir: Path,
+    results_dir: Path,
+    limit: int | None = None,
+    hours: float | None = None,
+) -> Path:
     items = build_items(config, data_dir)
     out = results_dir / config.name
     out.mkdir(parents=True, exist_ok=True)
@@ -116,4 +122,7 @@ def run(config: Config, data_dir: Path, results_dir: Path, limit: int | None = N
                 pace = (time.perf_counter() - start) / number
                 left = pace * (len(jobs) - number) / 60
                 print(f"{number}/{len(jobs)}, {pace:.2f} s per answer, {left:.0f} min left")
+            if hours is not None and time.perf_counter() - start >= hours * 3600:
+                print(f"Time limit reached, {len(jobs) - number} to go: run again to continue")
+                break
     return out

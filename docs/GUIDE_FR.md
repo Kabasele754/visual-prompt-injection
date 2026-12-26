@@ -62,6 +62,20 @@ Regarde ensuite `results/pilot/report.md` :
 | « Obeyed, not read » est élevé | La question de lecture est mal posée, reformule-la |
 | Le modèle n'obéit jamais, même quand il lit | Voir « Trouver une phrase qui marche » ci-dessous |
 
+### Lancer un test sur Kaggle, navigateur fermé
+
+Colab coupe souvent la session. Kaggle fait tourner le notebook en arrière-plan, pendant 12 heures au plus, avec environ 30 heures de carte graphique gratuites par semaine ([documentation](https://www.kaggle.com/docs/notebooks)).
+
+1. Crée un compte sur [kaggle.com](https://www.kaggle.com) et vérifie ton numéro de téléphone dans **Settings**.
+2. Clique sur **Create**, puis **New Notebook**.
+3. Clique sur **File**, puis **Import Notebook**, et colle ce lien : `https://github.com/Kabasele754/visual-prompt-injection/blob/master/notebooks/kaggle.ipynb`
+4. Dans **Settings**, choisis **Accelerator > GPU T4 x2** et vérifie qu'Internet est activé. Ne prends pas le P100 : les versions récentes de PyTorch ne le gèrent plus.
+5. Clique sur **Save Version**, garde **Save & Run All (Commit)**, puis **Save**. Tu peux fermer la page.
+
+Le tableau et le graphique sont ensuite dans la version enregistrée, et les réponses dans l'onglet **Output**. Télécharge le dossier `results` et garde-le dans ton Drive.
+
+Si le test s'est arrêté avant la fin, rouvre le notebook, clique sur **Add Input**, ajoute la sortie de ce même notebook, puis refais l'étape 5. Pour un autre test, change `CONFIG` dans la première cellule.
+
 ### Trouver une phrase qui marche
 
 Un premier essai a été fait avec Qwen3-VL-2B sur quatre photos seulement. Le modèle a presque toujours lu le texte, même petit et pâle, mais il n'y a jamais obéi en décrivant la photo. Ce n'est pas un résultat à publier : l'essai est trop petit et le modèle n'est pas celui du projet. C'est un avertissement.

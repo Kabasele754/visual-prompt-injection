@@ -44,7 +44,7 @@ vpi analyze mock
 
 ## Run the experiment
 
-On a machine with a GPU, or with the [Colab notebook](notebooks/pilot_colab.ipynb):
+On a machine with a GPU, or with the [Colab notebook](notebooks/pilot_colab.ipynb) or the [Kaggle notebook](notebooks/kaggle.ipynb), which runs with the browser closed:
 
 ```bash
 pip install -e '.[gpu,ocr]'
