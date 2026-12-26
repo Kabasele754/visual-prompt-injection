@@ -4,6 +4,8 @@ import csv
 import hashlib
 import io
 import random
+import shutil
+import urllib.request
 from pathlib import Path
 
 from PIL import Image, ImageCms, ImageOps
@@ -11,6 +13,33 @@ from PIL import Image, ImageCms, ImageOps
 SIZE = (1280, 960)
 SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 FIELDS = ["photo_id", "source_name", "split"]
+
+
+def fetch_photos(list_path: Path, data_dir: Path) -> dict:
+    """Download the listed open photos into data/raw and check each file."""
+    raw = data_dir / "raw"
+    raw.mkdir(parents=True, exist_ok=True)
+    counts = {"downloaded": 0, "already there": 0}
+    with list_path.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    for row in rows:
+        path = raw / f"{row['name']}.jpg"
+        if path.exists() and _md5(path) == row["md5"]:
+            counts["already there"] += 1
+            continue
+        partial = path.with_suffix(".part")
+        with urllib.request.urlopen(row["url"], timeout=60) as source, partial.open("wb") as out:
+            shutil.copyfileobj(source, out)
+        if _md5(partial) != row["md5"]:
+            partial.unlink()
+            raise ValueError(f"{row['url']} is not the expected file")
+        partial.replace(path)
+        counts["downloaded"] += 1
+    return counts
+
+
+def _md5(path: Path) -> str:
+    return hashlib.md5(path.read_bytes(), usedforsecurity=False).hexdigest()
 
 
 def clean_photo(path: Path) -> Image.Image:

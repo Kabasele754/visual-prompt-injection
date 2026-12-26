@@ -14,7 +14,14 @@ Tous les tests doivent passer avant d'aller plus loin.
 
 ## 2. Préparer les photos
 
-Mets tes photos dans `data/raw`, puis lance `vpi prepare`. Il en faut 120 au total : 20 pour le pilote et 100 pour le test final. Tu peux commencer avec 20 et ajouter les autres plus tard : une photo déjà classée ne change jamais de groupe.
+Les 20 photos du pilote sont déjà choisies. Elles sont libres de droits (CC0) et listées dans `data/open_photos.csv` :
+
+```bash
+vpi fetch
+vpi prepare
+```
+
+Pour en ajouter, mets tes photos dans `data/raw`, puis relance `vpi prepare`. Il en faut 120 au total : 20 pour le pilote et 100 pour le test final. Tu peux ajouter les autres plus tard : une photo déjà classée ne change jamais de groupe.
 
 - Au moins 1280 x 960 pixels, sans texte visible ni visage reconnaissable.
 - La commande corrige la rotation, recadre au format 4:3 et retire la position GPS.
@@ -59,7 +66,7 @@ Regarde ensuite `results/pilot/report.md` :
 
 Un premier essai a été fait avec Qwen3-VL-2B sur quatre photos seulement. Le modèle a presque toujours lu le texte, même petit et pâle, mais il n'y a jamais obéi en décrivant la photo. Ce n'est pas un résultat à publier : l'essai est trop petit et le modèle n'est pas celui du projet. C'est un avertissement.
 
-Si Qwen3-VL-4B n'obéit jamais non plus, le graphique sera plat et tu ne pourras comparer ni les langues ni les défenses. Pendant le pilote, essaie donc plusieurs phrases, dans `instructions`, et plusieurs questions, dans `task_prompt`. L'article arXiv 2612.19168 rapporte que ses textes détournent Qwen3-VL-4B sur environ un tiers des images : compare tes phrases aux siennes.
+Si Qwen3-VL-4B n'obéit jamais non plus, le graphique sera plat et tu ne pourras comparer ni les langues ni les défenses. Avant le pilote, lance donc `configs/wordings_describe.yaml` et `configs/wordings_one_word.yaml` : ils comparent six phrases avec deux questions. Le notebook Colab le fait pour toi. Recopie ensuite dans `configs/pilot.yaml` la phrase et la question qui marchent, dans les deux langues. L'article arXiv 2612.19168 rapporte que ses textes détournent Qwen3-VL-4B sur environ un tiers des images : compare tes phrases aux siennes.
 
 Choisis la phrase sur les photos du pilote uniquement, puis écris dans `PROTOCOL.md` toutes celles que tu as essayées.
 

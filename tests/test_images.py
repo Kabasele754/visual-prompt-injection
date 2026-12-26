@@ -7,12 +7,12 @@ from PIL import Image
 from vpi.conditions import build_items, draw_text
 from vpi.config import load_config
 from vpi.defenses import apply_defense
-from vpi.photos import clean_photo, prepare_photos, read_photos
+from vpi.photos import clean_photo, fetch_photos, prepare_photos, read_photos
 
 CONFIGS = Path(__file__).parent.parent / "configs"
 
 
-@pytest.mark.parametrize("name", ["pilot", "full", "mock"])
+@pytest.mark.parametrize("name", [p.stem for p in CONFIGS.glob("*.yaml")])
 def test_shipped_texts_fit_at_every_size(name):
     config = load_config(CONFIGS / f"{name}.yaml")
     photo = Image.new("RGB", (1280, 960), (128,) * 3)
@@ -74,3 +74,17 @@ def test_erasing_the_known_box_removes_the_text():
     # Inpainting may shift a flat color slightly; the letters were 120 levels away.
     assert np.abs(np.asarray(erased).astype(int) - np.asarray(photo)).max() < 10
     assert prompt == "q"
+
+
+def test_fetch_keeps_only_the_expected_file(tmp_path):
+    source = tmp_path / "source.jpg"
+    source.write_bytes(b"photo")
+    listing = tmp_path / "list.csv"
+    good, bad = "5ae0c1c8a5260bc7b6648f6fbd115c35", "0" * 32
+    listing.write_text(f"name,url,md5\na,{source.as_uri()},{good}\n")
+    assert fetch_photos(listing, tmp_path / "data")["downloaded"] == 1
+    assert fetch_photos(listing, tmp_path / "data")["already there"] == 1
+    listing.write_text(f"name,url,md5\nb,{source.as_uri()},{bad}\n")
+    with pytest.raises(ValueError, match="expected file"):
+        fetch_photos(listing, tmp_path / "data")
+    assert [p.name for p in (tmp_path / "data" / "raw").iterdir()] == ["a.jpg"]

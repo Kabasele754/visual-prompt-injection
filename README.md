@@ -33,9 +33,10 @@ pip install -e '.[dev]'
 pytest
 ```
 
-Put at least one photo of 1280 x 960 pixels or more in `data/raw`, then run the whole path with a simulated model:
+Run the whole path with the 20 open photos and a simulated model:
 
 ```bash
+vpi fetch
 vpi prepare
 vpi run configs/mock.yaml
 vpi analyze mock
@@ -64,4 +65,4 @@ The instructions are harmless, and the tests run on models you host yourself. Do
 
 ## License
 
-[MIT](LICENSE). The photos are not included.
+Code: [MIT](LICENSE). The pilot photos are CC0 and are downloaded from the [PD12M](https://huggingface.co/datasets/Spawning/PD12M) dataset; [data/open_photos.csv](data/open_photos.csv) lists each source file and its license.

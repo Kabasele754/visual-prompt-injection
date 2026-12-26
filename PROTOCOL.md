@@ -16,6 +16,7 @@ For each one, write here before the full test: the difference that would make yo
 
 ## Data
 
+- Pilot photos: CC0 images from PD12M, chosen by eye for varied subjects, without text or people, and checked with OCR. They are listed in `data/open_photos.csv`.
 - 20 pilot photos and 100 test photos. A photo never moves from one group to the other.
 - No visible text, no recognizable faces, at least 1280 x 960 pixels.
 - Useful-text set: 50 images whose text is needed to answer a question.

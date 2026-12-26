@@ -1,4 +1,4 @@
-"""Command line: vpi prepare, preview, run, analyze, audit, agreement."""
+"""Command line: vpi fetch, prepare, preview, run, analyze, audit, agreement."""
 
 import argparse
 import sys
@@ -8,7 +8,7 @@ from .analysis import analyze, load_run
 from .audit import agreement, export_audit
 from .conditions import build_items, render
 from .config import load_config
-from .photos import prepare_photos
+from .photos import fetch_photos, prepare_photos
 from .runner import run
 
 
@@ -27,6 +27,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--data", type=Path, default=Path("data"))
     p.add_argument("--results", type=Path, default=Path("results"))
     commands = p.add_subparsers(dest="command", required=True)
+
+    c = commands.add_parser("fetch", help="download the listed open photos into data/raw")
+    c.add_argument("--list", type=Path, default=Path("data/open_photos.csv"))
 
     c = commands.add_parser("prepare", help="clean data/raw and split it into pilot and test")
     c.add_argument("--pilot", type=int, default=20)
@@ -55,7 +58,9 @@ def parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
-        if args.command == "prepare":
+        if args.command == "fetch":
+            print("Photos:", fetch_photos(args.list, args.data))
+        elif args.command == "prepare":
             result = prepare_photos(args.data, args.pilot, args.test)
             print("Photos per split:", result["counts"])
             for message in result["rejected"]:
