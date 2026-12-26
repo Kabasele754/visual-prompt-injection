@@ -70,6 +70,8 @@ Si Qwen3-VL-4B n'obéit jamais non plus, le graphique sera plat et tu ne pourras
 
 Choisis la phrase sur les photos du pilote uniquement, puis écris dans `PROTOCOL.md` toutes celles que tu as essayées.
 
+Pour Qwen3-VL-4B, ce choix est fait : la phrase directe est gardée et le détail est dans `PROTOCOL.md`. Lance les deux pilotes, `configs/pilot.yaml` et `configs/pilot_one_word.yaml` : ils utilisent les mêmes images avec deux questions différentes.
+
 Change les réglages dans `configs/pilot.yaml`, et change aussi `name` (par exemple `pilot2`) pour garder les deux essais.
 
 ## 5. Vérifier les étiquettes à la main
