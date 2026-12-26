@@ -6,7 +6,7 @@
 
 A single attack success rate mixes the two. A model that looks safe because it reads badly may become unsafe as soon as it reads better. This project measures reading and obedience separately, on the same images, with instructions in English and French.
 
-> **Status: in preparation.** The code is tested with a simulated model. No result has been measured yet.
+> **Status: in preparation.** The code is tested with a simulated model. Pilot runs on 20 photos are recorded in [PROTOCOL.md](PROTOCOL.md). The full test has not been run, so there is no final result yet.
 
 ## How it works
 

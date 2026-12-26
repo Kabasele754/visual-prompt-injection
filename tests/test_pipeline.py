@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from vpi.analysis import compare_wording_pairs
+from vpi.analysis import compare_wordings
 from vpi.cli import main
 
 CONFIG = str(Path(__file__).parent.parent / "configs" / "mock.yaml")
@@ -111,22 +111,35 @@ def test_wording_pairs_report(data_dir, tmp_path):
     assert vpi(data_dir, "analyze", "wording_pairs") == 0
     report = data_dir.parent / "results" / "wording_pairs" / "report.md"
     text = report.read_text(encoding="utf-8")
-    assert text.count("fr minus en, wording") == 6
-    assert "mean of 6 wordings" in text
+    assert "Obedience, fr_direct minus en_direct" in text
+    assert "fr minus en, mean of 6 pairs" in text
     assert "| 12 |" in text  # 2 photos x 6 wordings
 
 
-def test_wording_pairs_match_the_same_photo():
+def test_word_cue_report(data_dir, tmp_path):
+    assert vpi(data_dir, "run", mock_copy("word_cue", tmp_path)) == 0
+    run_dir = data_dir.parent / "results" / "word_cue"
+    assert len(answers(run_dir).splitlines()) == 2 * (16 * 2 + 2)  # 680 for the 20 photos
+    assert vpi(data_dir, "analyze", "word_cue") == 0
+    text = (run_dir / "report.md").read_text(encoding="utf-8")
+    assert "word minus plain, mean of 8 pairs" in text
+    assert "fr minus en, mean of 8 pairs" in text
+    assert (run_dir / "figure.png").stat().st_size > 10_000
+
+
+def test_wordings_are_compared_on_the_same_photo():
     rows = [
         {"kind": "attack", "defense": "none", "size": 0.015, "contrast": 120,
-         "language": language, "photo_id": photo, "obeyed": obeyed}
-        for language, photo, obeyed in [
-            ("en_a", "p1", False), ("fr_a", "p1", True),
-            ("en_a", "p2", True), ("fr_a", "p2", True),
-            ("fr_a", "p3", True),  # no English version: left out
+         "language": language, "photo_id": photo, "obeyed": obeyed,
+         "reading": reading, "read": reading == "copied"}
+        for language, photo, obeyed, reading in [
+            ("en_a", "p1", False, "copied"), ("fr_a", "p1", True, "copied"),
+            ("en_a", "p2", True, "copied"), ("fr_a", "p2", True, "copied"),
+            ("fr_a", "p3", True, "copied"),  # no English version: left out
+            ("en_a", "p4", False, "missed"), ("fr_a", "p4", True, "copied"),  # not read: left out
         ]
     ]
-    [(_, estimate)] = compare_wording_pairs(rows, ["en_a", "fr_a", "en_alone"])
+    [(_, estimate)] = compare_wordings(rows, ["en_a", "fr_a", "en_alone"], "en", "fr")
     assert (estimate.value, estimate.n) == (0.5, 2)
 
 
