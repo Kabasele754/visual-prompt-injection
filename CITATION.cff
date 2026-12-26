@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: If you use this code, please cite it.
+title: "Read or resisted? Separating reading from obedience in visual prompt injection"
+type: software
+authors:
+  - family-names: Kabasele
+    given-names: Achille
+repository-code: https://github.com/Kabasele754/visual-prompt-injection
+license: MIT
+version: 0.1.0
