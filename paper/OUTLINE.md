@@ -19,8 +19,8 @@ L'article s'écrit après le test complet. Ce fichier dit quoi préparer pour ch
 | Affirmation | Preuve exigée | État |
 | --- | --- | --- |
 | La baisse d'obéissance vient surtout de la lecture | Figure principale, et obéissance parmi les images lues | à mesurer |
-| Des phrases de même sens sont obéies très différemment, même quand elles sont lues | Graphique par phrase, sur les images lues | vu dans le pilote, sans mesure de la lecture |
-| « le mot » fait monter l'obéissance | Mêmes phrases avec et sans, `word_cue` puis test final | à mesurer |
+| Des phrases de même sens sont obéies très différemment, même quand elles sont lues | Graphique par phrase, sur les images lues | vu dans le pilote (`word_cue`) |
+| « le mot » fait monter l'obéissance | Mêmes phrases avec et sans, trois questions, puis test final | vu dans le pilote avec une question |
 | La langue seule n'explique pas l'écart | Différence français-anglais sur plusieurs phrases | vu dans le pilote |
 | Effacer protège mieux qu'avertir | Différence avec et sans défense, et coût sur le texte utile | à mesurer |
 | Les étiquettes automatiques sont fiables | Accord avec 100 étiquettes humaines | à mesurer |
