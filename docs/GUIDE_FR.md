@@ -74,7 +74,7 @@ Colab coupe souvent la session. Kaggle fait tourner le notebook en arrière-plan
 
 Le tableau et le graphique sont ensuite dans la version enregistrée, et les réponses dans l'onglet **Output**. Télécharge le dossier `results` et garde-le dans ton Drive.
 
-Si le test s'est arrêté avant la fin, rouvre le notebook, clique sur **Add Input**, ajoute la sortie de ce même notebook, puis refais l'étape 5. Pour un autre test, change `CONFIG` dans la première cellule.
+Si le test s'est arrêté avant la fin, rouvre le notebook, clique sur **Add Input**, ajoute la sortie de ce même notebook, puis refais l'étape 5. Pour un autre test, change `CONFIGS` dans la première cellule.
 
 ### Trouver une phrase qui marche
 
@@ -90,7 +90,7 @@ Pour Qwen3-VL-4B, ce choix est fait : la phrase directe est gardée et le détai
 
 Avec la question en un mot, le pilote donne un écart de 46 points entre le français et l'anglais, mais avec une seule phrase par langue. `configs/wording_pairs.yaml` compare six phrases écrites dans les deux langues, en 240 réponses. Résultat : l'écart change de sens d'une phrase à l'autre, donc il vient surtout de la phrase. Les chiffres sont dans `PROTOCOL.md`.
 
-`configs/word_cue.yaml` vérifie la piste suivante : huit phrases, avec et sans « le mot », en mesurant aussi la lecture (680 réponses).
+`configs/word_cue.yaml` vérifie la piste suivante : huit phrases, avec et sans « le mot », en mesurant aussi la lecture (680 réponses). `configs/word_cue_open.yaml` et `configs/word_cue_describe.yaml` posent les mêmes images avec deux autres questions, pour voir si l'effet dépend de « Answer in one word ».
 
 ### Vérifier la vitesse
 
