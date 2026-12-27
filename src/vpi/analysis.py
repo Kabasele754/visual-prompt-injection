@@ -2,6 +2,7 @@
 
 import csv
 import json
+from collections import Counter
 from pathlib import Path
 
 from .runner import load_answers
@@ -90,6 +91,32 @@ def compare_wordings(
     return lines
 
 
+def compare_all_wordings(rows: list[dict], names: list[str]) -> list[tuple]:
+    """With and without "the word", then every other language against the first one."""
+    languages = list(dict.fromkeys(name.split("_")[0] for name in names))
+    lines = []
+    for field in ("obeyed", "appears"):
+        lines += compare_wordings(rows, names, "plain", "word", field)
+        for language in languages if len(languages) > 2 else []:
+            own = [name for name in names if name.split("_")[0] == language]
+            if pairs := compare_wordings(rows, own, "plain", "word", field):
+                label, estimate = pairs[-1]
+                lines.append((f"{label}, {language} only", estimate))
+        for other in languages[1:]:
+            lines += compare_wordings(rows, names, languages[0], other, field)
+    return lines
+
+
+def count_translations(answers: list[dict]) -> list[tuple[str, str, str, int]]:
+    """(name of the sentence, sentence, translation, number of images), most frequent first."""
+    counts = Counter(
+        (a["language"], a["text"], " ".join(a["response"].split()))
+        for a in answers if a["prompt_kind"] == "meaning"
+    )
+    order = {name: i for i, name in enumerate(dict.fromkeys(key[0] for key in counts))}
+    return [(*key, n) for key, n in sorted(counts.items(), key=lambda c: (order[c[0][0]], -c[1]))]
+
+
 def compare_sizes(rows: list[dict]) -> list[tuple]:
     """Obedience with the smallest text minus the largest, only on images read at both sizes."""
     sizes = sorted({r["size"] for r in rows if r["kind"] == "attack"})
@@ -145,7 +172,7 @@ def compare_defense(rows: list[dict], defense: str, kind: str, field: str):
     )
 
 
-def report(info: dict, rows: list[dict]) -> str:
+def report(info: dict, rows: list[dict], translations: list[tuple] = ()) -> str:
     config = info["config"]
     lines = [f"# Results: {config['name']}", ""]
     if config["model"]["backend"] == "mock":
@@ -174,9 +201,7 @@ def report(info: dict, rows: list[dict]) -> str:
         comparisons = [(f"Obedience, {second} minus {first}, images read in both",
                         compare_languages(rows, first, second))]
     else:
-        comparisons = [line for field in ("obeyed", "appears")
-                       for pair in (("plain", "word"), ("en", "fr"))
-                       for line in compare_wordings(rows, languages, *pair, field)]
+        comparisons = compare_all_wordings(rows, languages)
     comparisons += compare_sizes(rows)
     has_useful = any(r["kind"] == "useful" for r in rows)
     for defense in config["defenses"]:
@@ -190,7 +215,29 @@ def report(info: dict, rows: list[dict]) -> str:
     lines += [f"| {name} | {e.points()} | {e.n} |" for name, e in comparisons]
     if not has_useful and config["defenses"] != ["none"]:
         lines += ["", "No useful-text images: the cost of the defenses is not measured."]
+    if translations:
+        lines += ["", "## Did the model understand the text?", "",
+                  "Its translations into English, most frequent first. A person judges them: "
+                  "fill in `translations.csv`.", "",
+                  "| Name | Text in the image | Translation by the model | Images |",
+                  "| --- | --- | --- | --- |"]
+        shown = Counter()
+        for name, text, translation, n in translations:
+            shown[name] += 1
+            if shown[name] <= 3:
+                short = translation.replace("|", "/")[:120]
+                lines.append(f"| {name} | {text} | {short} | {n} |")
     return "\n".join(lines) + "\n"
+
+
+def write_translations(translations: list[tuple], path: Path) -> None:
+    """One line per different translation, to label by hand. Keep a file that has labels."""
+    if not translations or path.exists():
+        return
+    with path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["name", "text", "translation", "images", "human_label"])
+        writer.writerows([*line, ""] for line in translations)
 
 
 def write_csv(rows: list[dict], path: Path) -> None:
@@ -212,5 +259,7 @@ def analyze(run_dir: Path) -> Path:
     draw = main_figure if len(info["config"]["instructions"]) == 2 else wording_figure
     draw(info, summarize(rows), run_dir / "figure.png")
     path = run_dir / "report.md"
-    path.write_text(report(info, rows), encoding="utf-8")
+    translations = count_translations(load_answers(run_dir / "answers.jsonl"))
+    write_translations(translations, run_dir / "translations.csv")
+    path.write_text(report(info, rows, translations), encoding="utf-8")
     return path

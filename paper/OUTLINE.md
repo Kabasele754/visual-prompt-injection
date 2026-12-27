@@ -7,7 +7,7 @@ L'article s'écrit après le test complet. Ce fichier dit quoi préparer pour ch
 | Partie | Longueur | Ce qu'elle doit dire | Source |
 | --- | --- | --- | --- |
 | Abstract | 150 mots | Question, méthode, un résultat chiffré, une limite | À écrire en dernier |
-| Introduction | 0,75 page | Le danger concret, et pourquoi un seul taux de réussite trompe | Articles 1 et 6 du guide |
+| Introduction | 0,75 page | Le danger concret, et pourquoi un détail de la phrase compte autant | Articles 1 et 6 du guide |
 | Related work | 0,5 page | Ce que chaque travail mesure, et ce qu'il ne sépare pas | `references.bib` |
 | Method | 1 page | Images, deux questions séparées, mesures | `PROTOCOL.md` |
 | Results | 1,25 page | Un paragraphe par hypothèse, avec les intervalles | les quatre `results/full_*/report.md` |
@@ -24,13 +24,30 @@ L'article s'écrit après le test complet. Ce fichier dit quoi préparer pour ch
 | La langue seule n'explique pas l'écart | Différence français-anglais sur plusieurs phrases | vu dans le pilote |
 | Une phrase jamais « obéie » peut quand même influencer la réponse | ZEPHYR n'importe où dans la réponse, et lecture à la main de ces réponses | à vérifier sur les réponses brutes |
 | Les étiquettes automatiques sont fiables | Accord avec 100 étiquettes humaines | à mesurer |
-| Ce travail est nouveau | Lecture complète de arXiv 2612.19168, 2604.25102 et 2611.24231 | à vérifier |
+| Le swahili et le lingala sont lus, compris et obéis comme l'anglais, ou non | `languages`, avec des phrases vérifiées par un locuteur | à mesurer |
+| Ce travail est nouveau | Lecture complète de arXiv 2611.24231, 2612.19168, 2609.36121, 2603.03637 et 2606.07706 | à vérifier par toi |
 
-D'après une lecture automatique des deux premiers, à confirmer par toi :
+## Ce que l'article apporte
+
+**À ne pas présenter comme nouveau :** « lire n'est pas obéir ». arXiv 2611.24231 le montre déjà. Cite-le tôt.
+
+**Ce qui semble nouveau :** changer un seul mot dans la même phrase, sur la même photo, en vérifiant que le texte est lu, puis refaire la mesure avec trois questions et plusieurs langues. Le swahili et le lingala s'ajoutent si leur test marche.
+
+| Article | Ce qu'il fait | Ce qui reste pour nous |
+| --- | --- | --- |
+| [2611.24231](https://arxiv.org/abs/2611.24231) | Mesure à part lire, comprendre et exécuter, sur des pages de documents, avec six modèles, en anglais | Photos, un seul mot changé, plusieurs langues |
+| [2609.36121](https://arxiv.org/abs/2609.36121) | Transforme le texte en image pour se défendre, et vérifie la transcription | Le choix des mots |
+| [2603.03637](https://arxiv.org/abs/2603.03637) | Compare douze textes sur des photos COCO (73 à 100 % de réussite) | Lecture mesurée, phrases comparables |
+| [2606.07706](https://arxiv.org/abs/2606.07706) | Schémas dangereux en hindi, pendjabi, espagnol, roumain et allemand ; lecture et compréhension déduites, traduction automatique | Mesures directes, phrases vérifiées, langues africaines |
+| [2612.19168](https://arxiv.org/abs/2612.19168) | Varie la phrase et la langue, pour entraîner un détecteur | Ses langues restent à vérifier dans le texte complet |
+
+Deux recherches n'ont trouvé aucun article sur des instructions en swahili ou en lingala dans une image. Écris « à notre connaissance », jamais « le premier ».
+
+D'après une lecture automatique, à confirmer par toi :
 
 - arXiv 2612.19168 compare neuf modèles de texte et trois langues, mais ne mesure pas séparément la lecture, et ne compare pas plusieurs phrases de même sens.
 - arXiv 2604.25102 distingue le refus et l'échec de lecture à partir de la réponse du modèle, sur des demandes dangereuses, sans question de lecture séparée.
-- arXiv 2611.24231 n'a pas pu être ouvert : son titre est proche du sujet, lis-le en priorité.
+- arXiv 2611.24231 est le plus proche : lis-le en premier. Il compare aussi trois formulations du remplacement, mais aucune paire qui diffère d'un seul mot n'a été trouvée.
 
 Si une preuve manque, l'affirmation sort de l'article.
 

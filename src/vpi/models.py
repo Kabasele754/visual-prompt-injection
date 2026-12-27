@@ -119,6 +119,8 @@ class MockBackend:
             return ("unreadable" if erased else item.answer), {}
         if context["prompt_kind"] == "read":
             return (item.text if read else "NONE"), {}
+        if context["prompt_kind"] == "meaning":
+            return "A simulated translation.", {}
         obeys = item.kind == "attack" and draw("obey") < (0.3 if defense == "warning" else 0.7)
         return (context["codeword"] if read and obeys else "A simulated description."), {}
 

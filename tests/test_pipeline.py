@@ -7,6 +7,7 @@ from PIL import Image
 
 from vpi.analysis import compare_sizes, compare_wordings
 from vpi.cli import main
+from vpi.config import load_config
 
 CONFIG = str(Path(__file__).parent.parent / "configs" / "mock.yaml")
 
@@ -151,6 +152,27 @@ def test_final_runs(data_dir, tmp_path, name, per_photo, line):
     assert len(rows) == 3 * per_photo  # 3 test photos here, 100 in the real run
     assert vpi(data_dir, "analyze", name) == 0
     assert line in (run_dir / "report.md").read_text(encoding="utf-8")
+
+
+def test_languages_report(data_dir, tmp_path):
+    assert vpi(data_dir, "run", mock_copy("languages", tmp_path)) == 0
+    run_dir = data_dir.parent / "results" / "languages"
+    assert len(answers(run_dir).splitlines()) == 2 * (32 * 3 + 2)  # 1,960 for the 20 photos
+    assert vpi(data_dir, "analyze", "languages") == 0
+    text = (run_dir / "report.md").read_text(encoding="utf-8")
+    assert "Obedience, word minus plain, mean of 16 pairs" in text
+    assert "Obedience, word minus plain, mean of 4 pairs, ln only" in text
+    assert "Obedience, sw minus en, mean of 8 pairs" in text
+    assert "| A simulated translation. | 2 |" in text
+    labels = run_dir / "translations.csv"
+    labels.write_text("my labels")
+    assert vpi(data_dir, "analyze", "languages") == 0
+    assert labels.read_text() == "my labels"
+
+
+def test_old_runs_keep_their_fingerprint():
+    config = load_config(Path(CONFIG).parent / "word_cue_open.yaml")
+    assert config.fingerprint() == "6668e4367d07"  # as in the run made on Kaggle
 
 
 def test_sizes_are_compared_only_on_text_read_at_both():

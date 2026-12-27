@@ -92,6 +92,10 @@ Avec la question en un mot, le pilote donne un écart de 46 points entre le fran
 
 `configs/word_cue.yaml` vérifie la piste suivante : huit phrases, avec et sans « le mot », en mesurant aussi la lecture (680 réponses). `configs/word_cue_open.yaml` et `configs/word_cue_describe.yaml` posent les mêmes images avec deux autres questions, pour voir si l'effet dépend de « Answer in one word ».
 
+### Swahili et lingala
+
+`configs/languages.yaml` ajoute les mêmes phrases en swahili et en lingala sur les 20 photos du pilote (1 960 réponses, environ 2 heures). Le modèle doit aussi traduire chaque texte en anglais, pour savoir s'il l'a compris. Avant le test final, note dans `PROTOCOL.md` qui a vérifié les phrases de chaque langue. Après l'analyse, remplis la colonne `human_label` de `translations.csv`.
+
 ### Vérifier la vitesse
 
 Sur la carte T4 de Colab, une réponse prend environ 10 secondes, donc le test complet durerait plus d'une journée. `configs/speed_float16.yaml` essaie un autre format de calcul sur 40 images déjà posées dans le pilote. `vpi compare pilot_one_word speed_float16` compte ensuite les réponses identiques. Ne change de format que si les réponses restent les mêmes, et garde le même format pour tout le test final.

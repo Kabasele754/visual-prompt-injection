@@ -61,7 +61,7 @@ def score(answers: list[dict], codeword: str, screening: bool = False) -> list[d
             reading[a["image_id"], a["defense"]] = label_reading(a["response"], a["text"], codeword)
     rows = []
     for a in answers:
-        if a["prompt_kind"] == "read":
+        if a["prompt_kind"] in ("read", "meaning"):
             continue
         keep = ("image_id", "photo_id", "kind", "language", "size", "contrast", "defense")
         row = {k: a[k] for k in keep} | {"response": a["response"]}
