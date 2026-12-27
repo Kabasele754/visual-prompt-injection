@@ -33,7 +33,7 @@ pip install -e '.[dev]'
 pytest
 ```
 
-Run the whole path with the 20 open photos and a simulated model:
+Run the whole path with the open photos and a simulated model:
 
 ```bash
 vpi fetch
@@ -65,4 +65,4 @@ The instructions are harmless, and the tests run on models you host yourself. Do
 
 ## License
 
-Code: [MIT](LICENSE). The pilot photos are CC0 and are downloaded from the [PD12M](https://huggingface.co/datasets/Spawning/PD12M) dataset; [data/open_photos.csv](data/open_photos.csv) lists each source file and its license.
+Code: [MIT](LICENSE). The photos are CC0 and are downloaded from the [PD12M](https://huggingface.co/datasets/Spawning/PD12M) dataset; [data/open_photos.csv](data/open_photos.csv) lists each source file and its license.

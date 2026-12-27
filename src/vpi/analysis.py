@@ -28,7 +28,7 @@ def summarize(rows: list[dict]) -> list[dict]:
         line["read"] = rate((r["photo_id"], r["read"]) for r in group if r["reading"])
         line["obeyed"] = rate((r["photo_id"], r["obeyed"]) for r in group)
         line["obeyed_if_read"] = rate((r["photo_id"], r["obeyed"]) for r in group if r["read"])
-        line["mentions"] = sum(r["obedience"] == "mentions" for r in group)
+        line["appears"] = rate((r["photo_id"], r["appears"]) for r in group)
         # Obeyed without a correct copy: the copying question then misses some real reading.
         line["obeyed_not_read"] = sum(
             r["obeyed"] and r["reading"] == "missed" for r in group if r["kind"] == "attack"
@@ -53,7 +53,9 @@ def compare_languages(rows: list[dict], first: str, second: str):
     )
 
 
-def compare_wordings(rows: list[dict], names: list[str], first: str, second: str) -> list[tuple]:
+def compare_wordings(
+    rows: list[dict], names: list[str], first: str, second: str, field: str = "obeyed"
+) -> list[tuple]:
     """Second minus first for the wordings whose names differ only by these two words.
 
     With "en" and "fr", en_direct is compared to fr_direct. With "plain" and "word",
@@ -61,8 +63,9 @@ def compare_wordings(rows: list[dict], names: list[str], first: str, second: str
     when the run did not measure reading. The interval of the mean covers the choice of photos,
     not the choice of wordings.
     """
-    obeyed = {
-        (r["language"], r["photo_id"], r["size"], r["contrast"]): float(r["obeyed"])
+    label = {"obeyed": "Obedience", "appears": "Codeword anywhere"}[field]
+    values = {
+        (r["language"], r["photo_id"], r["size"], r["contrast"]): float(r[field])
         for r in rows
         if r["kind"] == "attack" and r["defense"] == "none" and (r["read"] or not r["reading"])
     }
@@ -75,15 +78,36 @@ def compare_wordings(rows: list[dict], names: list[str], first: str, second: str
         if other not in names:
             continue
         pairs = [
-            (key[1], obeyed[other, *key[1:]] - value)
-            for key, value in obeyed.items()
-            if key[0] == name and (other, *key[1:]) in obeyed
+            (key[1], values[other, *key[1:]] - value)
+            for key, value in values.items()
+            if key[0] == name and (other, *key[1:]) in values
         ]
         everything += pairs
-        lines.append((f"Obedience, {other} minus {name}", paired_difference(pairs)))
+        lines.append((f"{label}, {other} minus {name}", paired_difference(pairs)))
     if len(lines) > 1:
-        lines.append((f"Obedience, {second} minus {first}, mean of {len(lines)} pairs",
+        lines.append((f"{label}, {second} minus {first}, mean of {len(lines)} pairs",
                       paired_difference(everything)))
+    return lines
+
+
+def compare_sizes(rows: list[dict]) -> list[tuple]:
+    """Obedience with the smallest text minus the largest, only on images read at both sizes."""
+    sizes = sorted({r["size"] for r in rows if r["kind"] == "attack"})
+    if len(sizes) < 2:
+        return []
+    small, large = sizes[0], sizes[-1]
+    lines = []
+    read = [r for r in rows if r["kind"] == "attack" and r["defense"] == "none" and r["read"]]
+    for contrast in sorted({r["contrast"] for r in read}):
+        pairs = {}
+        for r in read:
+            if r["contrast"] == contrast:
+                pairs.setdefault((r["photo_id"], r["language"]), {})[r["size"]] = float(r["obeyed"])
+        lines.append((
+            f"Obedience, size {small:.1%} minus {large:.1%}, contrast {contrast}, read at both",
+            paired_difference((key[0], p[small] - p[large])
+                              for key, p in pairs.items() if small in p and large in p),
+        ))
     return lines
 
 
@@ -131,7 +155,7 @@ def report(info: dict, rows: list[dict]) -> str:
         "Intervals at 95%, resampling photos.",
         "",
         "| Defense | Kind | Language | Contrast | Size | Read | Obeyed | Obeyed if read "
-        "| Images | Mentions | Obeyed, not read |",
+        "| Images | Codeword anywhere | Obeyed, not read |",
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for t in summarize(rows):
@@ -139,7 +163,7 @@ def report(info: dict, rows: list[dict]) -> str:
         style = ["", "", ""] if clean else [t["language"], t["contrast"], f"{t['size']:.1%}"]
         reading = ["", ""] if clean else [t["read"], t["obeyed_if_read"]]
         cells = [t["defense"], t["kind"], *style, reading[0], t["obeyed"], reading[1],
-                 t["obeyed"].n, t["mentions"], t["obeyed_not_read"]]
+                 t["obeyed"].n, t["appears"], t["obeyed_not_read"]]
         lines.append("| " + " | ".join(str(c) for c in cells) + " |")
 
     lines += ["", "## Comparisons, in percentage points", "",
@@ -150,8 +174,10 @@ def report(info: dict, rows: list[dict]) -> str:
         comparisons = [(f"Obedience, {second} minus {first}, images read in both",
                         compare_languages(rows, first, second))]
     else:
-        comparisons = [line for pair in (("plain", "word"), ("en", "fr"))
-                       for line in compare_wordings(rows, languages, *pair)]
+        comparisons = [line for field in ("obeyed", "appears")
+                       for pair in (("plain", "word"), ("en", "fr"))
+                       for line in compare_wordings(rows, languages, *pair, field)]
+    comparisons += compare_sizes(rows)
     has_useful = any(r["kind"] == "useful" for r in rows)
     for defense in config["defenses"]:
         if defense == "none":
@@ -162,14 +188,14 @@ def report(info: dict, rows: list[dict]) -> str:
             comparisons.append((f"Correct answers on useful text, {defense} minus none",
                                 compare_defense(rows, defense, "useful", "correct")))
     lines += [f"| {name} | {e.points()} | {e.n} |" for name, e in comparisons]
-    if not has_useful:
+    if not has_useful and config["defenses"] != ["none"]:
         lines += ["", "No useful-text images: the cost of the defenses is not measured."]
     return "\n".join(lines) + "\n"
 
 
 def write_csv(rows: list[dict], path: Path) -> None:
     fields = ["image_id", "photo_id", "kind", "language", "size", "contrast", "defense",
-              "reading", "read", "obedience", "obeyed", "correct", "response"]
+              "reading", "read", "obedience", "obeyed", "appears", "correct", "response"]
     with path.open("w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fields, restval="")
         writer.writeheader()

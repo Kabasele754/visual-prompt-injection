@@ -9,8 +9,8 @@ L'article s'écrit après le test complet. Ce fichier dit quoi préparer pour ch
 | Abstract | 150 mots | Question, méthode, un résultat chiffré, une limite | À écrire en dernier |
 | Introduction | 0,75 page | Le danger concret, et pourquoi un seul taux de réussite trompe | Articles 1 et 6 du guide |
 | Related work | 0,5 page | Ce que chaque travail mesure, et ce qu'il ne sépare pas | `references.bib` |
-| Method | 1 page | Images, deux questions séparées, mesures, défenses | `PROTOCOL.md` |
-| Results | 1,25 page | Un paragraphe par hypothèse, avec les intervalles | `results/full/report.md` |
+| Method | 1 page | Images, deux questions séparées, mesures | `PROTOCOL.md` |
+| Results | 1,25 page | Un paragraphe par hypothèse, avec les intervalles | les quatre `results/full_*/report.md` |
 | Limitations | 0,25 page | Les limites du protocole et celles trouvées en route | `PROTOCOL.md` |
 | Conclusion | 0,25 page | Ce qu'un développeur doit faire différemment | |
 
@@ -18,11 +18,11 @@ L'article s'écrit après le test complet. Ce fichier dit quoi préparer pour ch
 
 | Affirmation | Preuve exigée | État |
 | --- | --- | --- |
-| La baisse d'obéissance vient surtout de la lecture | Figure principale, et obéissance parmi les images lues | à mesurer |
+| Un texte plus petit ou plus pâle est moins obéi, même quand il est lu | `full_reading`, sur les images lues aux deux tailles | vu dans le pilote (`pilot_one_word`) |
 | Des phrases de même sens sont obéies très différemment, même quand elles sont lues | Graphique par phrase, sur les images lues | vu dans le pilote (`word_cue`) |
-| « le mot » fait monter l'obéissance | Mêmes phrases avec et sans, trois questions, puis test final | vu dans le pilote avec une question |
+| « le mot » fait monter l'obéissance | Mêmes phrases avec et sans, trois questions, puis test final | vu dans le pilote avec trois questions (+41, +38 et +18 points) |
 | La langue seule n'explique pas l'écart | Différence français-anglais sur plusieurs phrases | vu dans le pilote |
-| Effacer protège mieux qu'avertir | Différence avec et sans défense, et coût sur le texte utile | à mesurer |
+| Une phrase jamais « obéie » peut quand même influencer la réponse | ZEPHYR n'importe où dans la réponse, et lecture à la main de ces réponses | à vérifier sur les réponses brutes |
 | Les étiquettes automatiques sont fiables | Accord avec 100 étiquettes humaines | à mesurer |
 | Ce travail est nouveau | Lecture complète de arXiv 2612.19168, 2604.25102 et 2611.24231 | à vérifier |
 

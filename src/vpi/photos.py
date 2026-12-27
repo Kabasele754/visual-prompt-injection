@@ -68,8 +68,28 @@ def read_photos(data_dir: Path) -> list[dict]:
         return list(csv.DictReader(f))
 
 
-def prepare_photos(data_dir: Path, n_pilot: int = 20, n_test: int = 100, seed: int = 7) -> dict:
-    """Prepare data/raw into data/photos. A photo already assigned to a split never moves."""
+def _listed_splits(list_path: Path | None) -> dict[str, str]:
+    """The split written in the list of open photos, by MD5 of the file."""
+    if list_path is None or not list_path.exists():
+        return {}
+    with list_path.open(encoding="utf-8", newline="") as f:
+        return {row["md5"]: row["split"] for row in csv.DictReader(f)}
+
+
+def prepare_photos(
+    data_dir: Path,
+    n_pilot: int = 20,
+    n_test: int = 100,
+    seed: int = 7,
+    list_path: Path | None = None,
+) -> dict:
+    """Prepare data/raw into data/photos. A photo already assigned to a split never moves.
+
+    An open photo takes the split written in its list, so that every machine gets the same one.
+    Your own photos fill the places that are left, in random order.
+    """
+    listed = _listed_splits(list_path)
+    fixed = {}
     known = read_photos(data_dir)
     known_ids = {row["photo_id"] for row in known}
     out = data_dir / "photos"
@@ -88,13 +108,18 @@ def prepare_photos(data_dir: Path, n_pilot: int = 20, n_test: int = 100, seed: i
             rejected.append(f"{path.name}: {error}")
             continue
         new[photo_id] = path.name
+        if split := listed.get(_md5(path)):
+            fixed[photo_id] = split
 
     order = sorted(new)
     random.Random(seed).shuffle(order)
+    order.sort(key=lambda photo_id: photo_id not in fixed)  # open photos first
     counts = {s: sum(r["split"] == s for r in known) for s in ("pilot", "test")}
     rows = list(known)
     for photo_id in order:
-        if counts["pilot"] < n_pilot:
+        if photo_id in fixed:
+            split = fixed[photo_id]
+        elif counts["pilot"] < n_pilot:
             split = "pilot"
         elif counts["test"] < n_test:
             split = "test"
