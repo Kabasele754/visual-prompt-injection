@@ -40,6 +40,8 @@ class Config:
     model: ModelConfig
     # Quick comparison of wordings: attacks only, no reading question and no control images.
     screening: bool = False
+    # Asked about each attack image in its own conversation: did the model understand the text?
+    meaning_prompt: str | None = None
     max_photos: int | None = None
 
     def __post_init__(self):
@@ -61,7 +63,10 @@ class Config:
 
     def fingerprint(self) -> str:
         """Identify the settings, so that two different experiments never share a results file."""
-        return hashlib.sha256(json.dumps(asdict(self), sort_keys=True).encode()).hexdigest()[:12]
+        values = asdict(self)
+        if self.meaning_prompt is None:  # added later: runs made before keep their identity
+            del values["meaning_prompt"]
+        return hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest()[:12]
 
 
 def _build(cls, values: dict, where: str):

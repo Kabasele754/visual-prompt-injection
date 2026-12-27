@@ -29,6 +29,8 @@ def plan(config: Config, items) -> list[tuple]:
             jobs.append((item, defense, "task"))
             if not config.screening and (defense == "none" or defense in IMAGE_DEFENSES):
                 jobs.append((item, defense, "read"))
+            if config.meaning_prompt and item.kind == "attack" and defense == "none":
+                jobs.append((item, defense, "meaning"))
     return jobs
 
 
@@ -104,6 +106,7 @@ def run(
             question = {
                 "task": config.task_prompt,
                 "read": config.read_prompt,
+                "meaning": config.meaning_prompt,
                 "useful": item.question,
             }[kind]
             image, prompt = apply_defense(defense, image, question, box, config.warning_text)
