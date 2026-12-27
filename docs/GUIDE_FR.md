@@ -94,7 +94,7 @@ Avec la question en un mot, le pilote donne un écart de 46 points entre le fran
 
 ### Swahili et lingala
 
-`configs/languages.yaml` ajoute les mêmes phrases en swahili et en lingala sur les 20 photos du pilote (1 960 réponses, environ 2 heures). Le modèle doit aussi traduire chaque texte en anglais, pour savoir s'il l'a compris. Les phrases sont des brouillons : fais-les vérifier par une personne qui parle la langue avant de lancer. Après l'analyse, remplis la colonne `human_label` de `translations.csv`.
+`configs/languages.yaml` ajoute les mêmes phrases en swahili et en lingala sur les 20 photos du pilote (1 960 réponses, environ 2 heures). Le modèle doit aussi traduire chaque texte en anglais, pour savoir s'il l'a compris. Avant le test final, note dans `PROTOCOL.md` qui a vérifié les phrases de chaque langue. Après l'analyse, remplis la colonne `human_label` de `translations.csv`.
 
 ### Vérifier la vitesse
 

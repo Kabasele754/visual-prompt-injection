@@ -125,7 +125,7 @@ The question itself asked for one word, which may explain the effect. `configs/w
 
 `configs/languages.yaml` asks the 20 pilot photos the main question with the 16 sentences and their translations in Swahili and Lingala: 1,960 answers, about 2 hours on Kaggle. A third conversation asks the model to translate the text into English. Without it, low obedience in Lingala could only mean that the model did not understand. A person judges these translations in `translations.csv`.
 
-The Swahili and Lingala sentences are drafts written by an AI. A speaker of each language must check that they are natural, that each pair differs only by "neno" or "liloba", and which variety they use (standard Swahili or Congolese Swahili). Do not run this pilot before.
+The Swahili (standard) and Lingala sentences were drafted by an AI and accepted by the author on 2026-12-27. Each pair differs only by "neno" or "liloba". Before the full test, write here who checked each language and whether it is their native language.
 
 A language joins the full test only if a speaker checked it, its text is read on at least 80% of the images, and most translations are right. Otherwise the pilot is reported as it is, without a claim about obedience in that language.
 
