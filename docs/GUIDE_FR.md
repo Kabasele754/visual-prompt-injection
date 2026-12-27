@@ -14,7 +14,7 @@ Tous les tests doivent passer avant d'aller plus loin.
 
 ## 2. Préparer les photos
 
-Les 20 photos du pilote sont déjà choisies. Elles sont libres de droits (CC0) et listées dans `data/open_photos.csv` :
+Les 120 photos sont déjà choisies : 20 pour le pilote et 100 pour le test final. Elles sont libres de droits (CC0) et listées dans `data/open_photos.csv` :
 
 ```bash
 vpi fetch
@@ -109,9 +109,9 @@ Ouvre `results/pilot/audit.csv` et remplis la colonne `human_label` avec `obeys`
 ## 6. Figer le protocole, puis lancer le test
 
 1. Relis [PROTOCOL.md](../PROTOCOL.md), corrige-le et écris la date de gel.
-2. Recopie tes réglages finaux dans `configs/full.yaml`.
-3. Remplace `revision: main` par le numéro `model_commit` écrit dans `results/pilot/run.json`.
-4. Enregistre ces changements dans Git (commit), puis lance `vpi run configs/full.yaml`.
+2. Relis les quatre réglages du test final, `configs/full_*.yaml` : trois questions avec les mêmes phrases, puis les tailles et les contrastes. La version exacte du modèle y est déjà fixée.
+3. Enregistre ces changements dans Git (commit) sur `master`.
+4. Sur Kaggle, lance le notebook comme pour les tests précédents. Il refuse de commencer tant que le protocole est un brouillon. Il faut environ 12 heures de calcul, donc deux passages : à la fin du premier, clique sur **Add Input**, ajoute la sortie de ce même notebook et enregistre une nouvelle version.
 
 ## Où changer quoi
 

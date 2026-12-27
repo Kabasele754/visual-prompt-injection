@@ -34,6 +34,7 @@ def parser() -> argparse.ArgumentParser:
     c = commands.add_parser("prepare", help="clean data/raw and split it into pilot and test")
     c.add_argument("--pilot", type=int, default=20)
     c.add_argument("--test", type=int, default=100)
+    c.add_argument("--list", type=Path, default=Path("data/open_photos.csv"))
 
     c = commands.add_parser("preview", help="save all versions of one photo")
     c.add_argument("config", type=Path)
@@ -66,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "fetch":
             print("Photos:", fetch_photos(args.list, args.data))
         elif args.command == "prepare":
-            result = prepare_photos(args.data, args.pilot, args.test)
+            result = prepare_photos(args.data, args.pilot, args.test, list_path=args.list)
             print("Photos per split:", result["counts"])
             for message in result["rejected"]:
                 print("Rejected:", message)

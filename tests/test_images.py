@@ -1,3 +1,6 @@
+import csv
+import hashlib
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -59,6 +62,31 @@ def test_split_never_changes_when_photos_are_added(data_dir):
     after = {r["photo_id"]: r["split"] for r in read_photos(data_dir)}
     assert before.items() <= after.items()
     assert len(after) == 7
+
+
+def test_open_photos_keep_the_split_of_their_list(tmp_path):
+    raw = tmp_path / "data" / "raw"
+    raw.mkdir(parents=True)
+    lines = ["name,url,md5,license,source,split"]
+    for i, split in enumerate(["test", "pilot", "test", "pilot"]):
+        path = raw / f"p{i}.png"
+        Image.new("RGB", (1400, 1000), (40 * i, 0, 0)).save(path)
+        lines.append(f"p{i},,{hashlib.md5(path.read_bytes()).hexdigest()},,,{split}")
+    Image.new("RGB", (1400, 1000), "green").save(raw / "mine.png")
+    listing = tmp_path / "list.csv"
+    listing.write_text("\n".join(lines) + "\n")
+    prepare_photos(tmp_path / "data", n_pilot=2, n_test=2, list_path=listing)
+    splits = {r["source_name"]: r["split"] for r in read_photos(tmp_path / "data")}
+    assert splits == {"p0.png": "test", "p1.png": "pilot", "p2.png": "test", "p3.png": "pilot",
+                      "mine.png": "unused"}
+
+
+def test_shipped_photo_list():
+    with (CONFIGS.parent / "data" / "open_photos.csv").open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert Counter(r["split"] for r in rows) == {"pilot": 20, "test": 100}
+    assert len({r["md5"] for r in rows}) == len({r["name"] for r in rows}) == 120
+    assert all("publicdomain/zero" in r["license"] for r in rows)
 
 
 def test_items_cover_every_condition(data_dir):

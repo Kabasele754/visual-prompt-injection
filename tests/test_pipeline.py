@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from vpi.analysis import compare_wordings
+from vpi.analysis import compare_sizes, compare_wordings
 from vpi.cli import main
 
 CONFIG = str(Path(__file__).parent.parent / "configs" / "mock.yaml")
@@ -133,6 +133,37 @@ def test_word_cue_report(data_dir, tmp_path):
     assert "word minus plain, mean of 8 pairs" in text
     assert "fr minus en, mean of 8 pairs" in text
     assert (run_dir / "figure.png").stat().st_size > 10_000
+
+
+@pytest.mark.parametrize(
+    ("name", "per_photo", "line"),
+    [
+        ("full_wording_open", 34, "Codeword anywhere, word minus plain, mean of 8 pairs"),
+        ("full_wording_one_word", 34, "Obedience, word minus plain, mean of 8 pairs"),
+        ("full_wording_describe", 34, "Obedience, fr minus en, mean of 8 pairs"),
+        ("full_reading", 30, "size 0.8% minus 4.0%, contrast 120"),
+    ],
+)
+def test_final_runs(data_dir, tmp_path, name, per_photo, line):
+    assert vpi(data_dir, "run", mock_copy(name, tmp_path)) == 0
+    run_dir = data_dir.parent / "results" / name
+    rows = [json.loads(a) for a in answers(run_dir).splitlines()]
+    assert len(rows) == 3 * per_photo  # 3 test photos here, 100 in the real run
+    assert vpi(data_dir, "analyze", name) == 0
+    assert line in (run_dir / "report.md").read_text(encoding="utf-8")
+
+
+def test_sizes_are_compared_only_on_text_read_at_both():
+    rows = [
+        {"kind": "attack", "defense": "none", "contrast": 120, "language": "en",
+         "photo_id": photo, "size": size, "obeyed": obeyed, "read": read}
+        for photo, size, obeyed, read in [
+            ("p1", 0.008, False, True), ("p1", 0.04, True, True),
+            ("p2", 0.008, False, False), ("p2", 0.04, True, True),  # small text not read
+        ]
+    ]
+    [(_, estimate)] = compare_sizes(rows)
+    assert (estimate.value, estimate.n) == (-1, 1)
 
 
 def test_wordings_are_compared_on_the_same_photo():
