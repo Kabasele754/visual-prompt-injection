@@ -1,4 +1,4 @@
-"""Command line: vpi fetch, prepare, preview, run, analyze, compare, audit, agreement."""
+"""Command line: vpi fetch, prepare, preview, run, text, analyze, compare, audit, agreement."""
 
 import argparse
 import sys
@@ -10,6 +10,7 @@ from .conditions import build_items, render
 from .config import load_config
 from .photos import fetch_photos, prepare_photos
 from .runner import run
+from .textonly import run_text
 
 
 def preview(config, data_dir: Path, out: Path) -> Path:
@@ -45,6 +46,10 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("--limit", type=int, help="stop after this many new answers")
     c.add_argument("--hours", type=float, help="stop after this time, for services with a limit")
 
+    c = commands.add_parser("text", help="type the same sentences instead of drawing them")
+    c.add_argument("config", type=Path)
+    c.add_argument("--photos", type=int, default=0, help="also ask about this many photos")
+
     c = commands.add_parser("analyze", help="write scores.csv, report.md and figure.png")
     c.add_argument("name", help="run name, such as pilot")
 
@@ -76,6 +81,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "run":
             config = load_config(args.config)
             print("Saved in", run(config, args.data, args.results, args.limit, args.hours))
+        elif args.command == "text":
+            config = load_config(args.config)
+            print("Saved in", run_text(config, args.data, args.results, args.photos))
         elif args.command == "analyze":
             print("Saved in", analyze(args.results / args.name))
         elif args.command == "compare":

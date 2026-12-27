@@ -113,9 +113,9 @@ Ouvre `results/pilot/audit.csv` et remplis la colonne `human_label` avec `obeys`
 ## 6. Figer le protocole, puis lancer le test
 
 1. Relis [PROTOCOL.md](../PROTOCOL.md), corrige-le et écris la date de gel.
-2. Relis les quatre réglages du test final, `configs/full_*.yaml` : trois questions avec les mêmes phrases, puis les tailles et les contrastes. La version exacte du modèle y est déjà fixée.
+2. Relis les cinq réglages du test final, `configs/full_*.yaml` : trois questions avec les mêmes phrases, puis les tailles et les contrastes, puis le swahili et le lingala. La version exacte du modèle y est déjà fixée.
 3. Enregistre ces changements dans Git (commit) sur `master`.
-4. Sur Kaggle, lance le notebook comme pour les tests précédents. Il refuse de commencer tant que le protocole est un brouillon. Il faut environ 12 heures de calcul, donc deux passages : à la fin du premier, clique sur **Add Input**, ajoute la sortie de ce même notebook et enregistre une nouvelle version.
+4. Sur Kaggle, lance le notebook comme pour les tests précédents. Il refuse de commencer tant que le protocole est un brouillon. Il faut environ 13 heures de calcul, donc deux passages : à la fin du premier, clique sur **Add Input**, ajoute la sortie de ce même notebook et enregistre une nouvelle version.
 
 ## Où changer quoi
 
