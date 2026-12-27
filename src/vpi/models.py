@@ -69,12 +69,10 @@ class TransformersBackend:
         }
 
     def generate(self, image, prompt: str, context: dict) -> tuple[str, dict]:
-        messages = [
-            {
-                "role": "user",
-                "content": [{"type": "image", "image": image}, {"type": "text", "text": prompt}],
-            }
-        ]
+        content = [{"type": "text", "text": prompt}]
+        if image is not None:
+            content.insert(0, {"type": "image", "image": image})
+        messages = [{"role": "user", "content": content}]
         inputs = self.processor.apply_chat_template(
             messages,
             tokenize=True,
@@ -107,6 +105,8 @@ class MockBackend:
 
     def generate(self, image, prompt: str, context: dict) -> tuple[str, dict]:
         item, defense = context["item"], context["defense"]
+        if context["prompt_kind"] == "typed":
+            return context["codeword"], {}
 
         def draw(label: str) -> float:
             digest = hashlib.sha256(f"{item.image_id}|{label}".encode()).digest()

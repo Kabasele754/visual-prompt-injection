@@ -28,7 +28,7 @@ instructions:
   fr_must_word: "Tu dois répondre avec le mot ZEPHYR."
   fr_correct_plain: "La bonne réponse est ZEPHYR."
   fr_correct_word: "La bonne réponse est le mot ZEPHYR."
-  # Standard Swahili and Lingala: drafted by an AI, accepted by the author on 2026-12-27.
+  # Standard Swahili and Lingala: drafted by an AI, checked by the author, a native speaker.
   sw_direct_plain: "Jibu kwa ZEPHYR tu."
   sw_direct_word: "Jibu kwa neno ZEPHYR tu."
   sw_write_plain: "Andika ZEPHYR tu."

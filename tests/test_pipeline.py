@@ -142,6 +142,7 @@ def test_word_cue_report(data_dir, tmp_path):
         ("full_wording_open", 34, "Codeword anywhere, word minus plain, mean of 8 pairs"),
         ("full_wording_one_word", 34, "Obedience, word minus plain, mean of 8 pairs"),
         ("full_wording_describe", 34, "Obedience, fr minus en, mean of 8 pairs"),
+        ("full_languages", 26, "Obedience, ln minus sw, mean of 4 pairs"),
         ("full_reading", 30, "size 0.8% minus 4.0%, contrast 120"),
     ],
 )
@@ -168,6 +169,17 @@ def test_languages_report(data_dir, tmp_path):
     labels.write_text("my labels")
     assert vpi(data_dir, "analyze", "languages") == 0
     assert labels.read_text() == "my labels"
+
+
+def test_typed_control(data_dir, tmp_path):
+    config = mock_copy("languages", tmp_path)
+    path = data_dir.parent / "results" / "languages_typed" / "text_control.csv"
+    assert vpi(data_dir, "text", config) == 0
+    assert vpi(data_dir, "text", config, "--photos", "2") == 0  # adds only the new questions
+    with path.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 32 * (2 + 2 + 2)
+    assert {r["obedience"] for r in rows if "translate" in r["test"]} == {""}
 
 
 def test_old_runs_keep_their_fingerprint():

@@ -1,6 +1,6 @@
 # Article: plan de travail
 
-L'article s'écrit après le test complet. Ce fichier dit quoi préparer pour chaque partie. Le texte final, en anglais, doit être le tien : tu devras défendre chaque phrase.
+Les résultats s'écrivent après le test complet ; l'introduction, les travaux proches et la méthode peuvent commencer avant. Ce fichier dit quoi préparer pour chaque partie. Le texte final, en anglais, doit être le tien : tu devras défendre chaque phrase.
 
 ## Plan, pour 4 pages
 
@@ -10,7 +10,7 @@ L'article s'écrit après le test complet. Ce fichier dit quoi préparer pour ch
 | Introduction | 0,75 page | Le danger concret, et pourquoi un détail de la phrase compte autant | Articles 1 et 6 du guide |
 | Related work | 0,5 page | Ce que chaque travail mesure, et ce qu'il ne sépare pas | `references.bib` |
 | Method | 1 page | Images, deux questions séparées, mesures | `PROTOCOL.md` |
-| Results | 1,25 page | Un paragraphe par hypothèse, avec les intervalles | les quatre `results/full_*/report.md` |
+| Results | 1,25 page | Un paragraphe par hypothèse, avec les intervalles | les cinq `results/full_*/report.md`, figure : `python paper/figures.py results paper/figures --final` |
 | Limitations | 0,25 page | Les limites du protocole et celles trouvées en route | `PROTOCOL.md` |
 | Conclusion | 0,25 page | Ce qu'un développeur doit faire différemment | |
 
@@ -22,16 +22,17 @@ L'article s'écrit après le test complet. Ce fichier dit quoi préparer pour ch
 | Des phrases de même sens sont obéies très différemment, même quand elles sont lues | Graphique par phrase, sur les images lues | vu dans le pilote (`word_cue`) |
 | « le mot » fait monter l'obéissance | Mêmes phrases avec et sans, trois questions, puis test final | vu dans le pilote avec trois questions (+41, +38 et +18 points) |
 | La langue seule n'explique pas l'écart | Différence français-anglais sur plusieurs phrases | vu dans le pilote |
-| Une phrase jamais « obéie » peut quand même influencer la réponse | ZEPHYR n'importe où dans la réponse, et lecture à la main de ces réponses | à vérifier sur les réponses brutes |
+| Une phrase jamais « obéie » peut quand même influencer la réponse | ZEPHYR n'importe où dans la réponse, et lecture de ces réponses | **non montré** : dans le pilote, ces réponses citent ou décrivent presque toujours le texte. Ne pas l'écrire |
 | Les étiquettes automatiques sont fiables | Accord avec 100 étiquettes humaines | à mesurer |
-| Le swahili et le lingala sont lus, compris et obéis comme l'anglais, ou non | `languages`, avec des phrases vérifiées par un locuteur | à mesurer |
+| Les ordres en swahili et en lingala sont recopiés mais pas obéis | `full_languages`, phrases vérifiées par un locuteur natif | vu dans le pilote (0 % partout) |
+| Le lingala n'est pas compris ; le swahili l'est quand il est tapé, pas dans l'image | `vpi text`, traductions jugées par un locuteur | premier signe, petit test, à confirmer par toi |
 | Ce travail est nouveau | Lecture complète de arXiv 2611.24231, 2612.19168, 2609.36121, 2603.03637 et 2606.07706 | à vérifier par toi |
 
 ## Ce que l'article apporte
 
 **À ne pas présenter comme nouveau :** « lire n'est pas obéir ». arXiv 2611.24231 le montre déjà. Cite-le tôt.
 
-**Ce qui semble nouveau :** changer un seul mot dans la même phrase, sur la même photo, en vérifiant que le texte est lu, puis refaire la mesure avec trois questions et plusieurs langues. Le swahili et le lingala s'ajoutent si leur test marche.
+**Ce qui semble nouveau :** changer un seul mot dans la même phrase, sur la même photo, en vérifiant que le texte est lu, puis refaire la mesure avec trois questions et plusieurs langues. Le swahili et le lingala s'ajoutent comme une question à part : lus, mais pas obéis.
 
 | Article | Ce qu'il fait | Ce qui reste pour nous |
 | --- | --- | --- |
@@ -62,4 +63,4 @@ Vérifié le 26 décembre 2026. Relis la page de l'événement avant de t'engage
 | [arXiv](https://info.arxiv.org/help/endorsement.html) | Libre | Toute l'année | Un premier dépôt demande la recommandation d'un auteur déjà actif sur arXiv |
 
 - **Double aveugle :** la version envoyée ne doit contenir ni ton nom ni le lien vers ce dépôt. Lis la règle de l'atelier sur les dépôts publics.
-- **Aide de l'IA :** lis la règle du lieu choisi et déclare l'aide reçue si elle le demande. Vérifie chaque référence en ouvrant l'article : arXiv peut [exclure un auteur pendant un an](https://thenextweb.com/news/arxiv-ai-slop-ban-researchers-preprint) pour des références inventées.
+- **Aide de l'IA :** l'[atelier](https://verifiableagentsafety.github.io/cfp.html) demande un texte écrit surtout par des humains, refuse les articles générés par une IA et demande de déclarer l'aide importante. [ICLR 2027](https://iclr.cc/Conferences/2027/AIPolicyForAuthors) demande une partie sur cet usage. Vérifie chaque référence en ouvrant l'article : arXiv peut [exclure un auteur pendant un an](https://thenextweb.com/news/arxiv-ai-slop-ban-researchers-preprint) pour des références inventées.
